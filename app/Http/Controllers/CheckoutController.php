@@ -56,6 +56,7 @@ class CheckoutController extends Controller
      */
     public function store(Request $request)
     {
+        Log::info('Tombol checkout diklik!');
         $user     = Auth::user();
         $customer = $user->profilCustomer;
 
@@ -133,6 +134,11 @@ class CheckoutController extends Controller
                 'bni_va', 'bri_va', 'bca_va', 'other_va',
                 'gopay', 'shopeepay', 'indomaret', 'alfamart', 'qris',
             ],
+            'callbacks' => [
+                'finish' => route('checkout.sukses', ['order_id' => $kodeOrder]),
+                'unfinish' => route('checkout.menunggu', ['order_id' => $kodeOrder]),
+                'error' => route('checkout.gagal', ['order_id' => $kodeOrder]),
+            ],
         ];
 
         // ── 4. Kirim ke Midtrans Snap ─────────────────────────────
@@ -142,10 +148,9 @@ class CheckoutController extends Controller
             // Simpan snap token ke Order
             $pesanan->update(['snap_token' => $snapToken]);
 
-            // ✅ FIX: Hapus keranjang HANYA setelah Midtrans berhasil
             keranjang::where('id_profil_customer', $customer->id)->delete();
 
-            return view('session-customer.payment', compact('snapToken', 'pesanan', 'subtotal'));
+        return redirect()->route('checkout.menunggu', ['order_id' => $pesanan->kode_pesanan]);
 
         } catch (\Exception $e) {
             // Rollback: hapus order & item jika Midtrans gagal
@@ -160,7 +165,6 @@ class CheckoutController extends Controller
                 'kode_order' => $kodeOrder,
             ]);
 
-            // ✅ FIX: Keranjang TIDAK dihapus, customer bisa coba lagi
             return redirect()->route('keranjang')
                 ->with('error', 'Gagal menghubungi payment gateway: ' . $e->getMessage());
         }
@@ -236,7 +240,7 @@ class CheckoutController extends Controller
         return response()->json(['message' => 'Callback processed successfully']);
     }
 
-    /**
+/**
      * Halaman sukses setelah pembayaran
      */
     public function sukses(Request $request)
@@ -245,9 +249,23 @@ class CheckoutController extends Controller
                     ->where('kode_pesanan', $request->order_id)
                     ->first();
 
-        return view('session-customer.checkout-sukses', compact('pesanan'));
-    }
+        if (!$pesanan) {
+            return redirect()->route('keranjang')->with('error', 'Pesanan tidak ditemukan.');
+        }
 
+        // IZINKAN jika status di database SUDAH 'lunas' ATAU 
+        // status di URL dari Midtrans adalah 'settlement' / 'capture'
+        $statusMidtrans = $request->transaction_status;
+
+        if ($pesanan->status === 'lunas' || in_array($statusMidtrans, ['settlement', 'capture'])) {
+            return view('session-customer.checkout-sukses', compact('pesanan'));
+        }
+
+        // Jika belum lunas, tapi sudah sampai di sini, 
+        // berikan pesan bahwa sedang dalam proses verifikasi
+        return redirect()->route('checkout.menunggu', ['order_id' => $pesanan->kode_pesanan])
+            ->with('info', 'Pembayaran sedang diproses, silakan tunggu sebentar.');
+    }
     /**
      * Halaman gagal / expired
      */
@@ -256,5 +274,19 @@ class CheckoutController extends Controller
         $pesanan = Order::where('kode_pesanan', $request->order_id)->first();
 
         return view('session-customer.checkout-gagal', compact('pesanan'));
+    }
+
+    public function menunggu(Request $request)
+    {
+        $pesanan = Order::with(['orderItems.produk', 'profilCustomer.user'])
+                    ->where('kode_pesanan', $request->order_id)
+                    ->first();
+
+        // Kalau status sudah lunas, langsung arahkan ke sukses
+        if ($pesanan && $pesanan->status === 'lunas') {
+            return view('session-customer.checkout-sukses', compact('pesanan'));
+        }
+
+        return view('session-customer.checkout-menunggu', compact('pesanan'));
     }
 }
