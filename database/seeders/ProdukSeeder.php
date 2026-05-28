@@ -43,7 +43,7 @@ class ProdukSeeder extends Seeder
             'stok' => 30,
         ]);
 
-        produk::create([
+        Produk::create([
             'id_seller' => '1',
             'id_kategori' => $lainnyaId,
             'nama_produk' => 'Pulpen Sarasa',
