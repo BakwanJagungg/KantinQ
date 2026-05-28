@@ -96,6 +96,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/checkout/proses', [CheckoutController::class, 'proses'])->name('checkout.proses');
     Route::get('/checkout/sukses', [CheckoutController::class, 'sukses'])->name('checkout.sukses');
     Route::get('/checkout/gagal', [CheckoutController::class, 'gagal'])->name('checkout.gagal');
+    Route::get('/checkout/menunggu/{order_id}', [CheckoutController::class, 'menunggu'])->name('checkout.menunggu');
 
 
     // Favorit (Akses Halaman & Hapus)
@@ -114,3 +115,4 @@ Route::get('/history', [App\Http\Controllers\OrderController::class, 'historyCus
 // Route untuk fitur Customer: Pesan Lagi & Download Struk
 Route::post('/pesan-lagi/{id}', [App\Http\Controllers\OrderController::class, 'pesanLagi'])->name('customer.pesan-lagi');
 Route::get('/invoice/{id}', [App\Http\Controllers\OrderController::class, 'downloadInvoice'])->name('customer.invoice');
+Route::post('/midtrans/callback', [CheckoutController::class, 'callback']);

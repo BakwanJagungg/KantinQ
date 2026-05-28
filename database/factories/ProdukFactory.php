@@ -25,7 +25,7 @@ class ProdukFactory extends Factory
             'deskripsi' => $this->faker->paragraph,
             'harga' => $this->faker->numberBetween(10000, 100000),
             'stok' => $this->faker->numberBetween(1, 50),
-            'status' => 'tersedia',
+            'status' => 'available',
             'foto_produk' => 'produk.jpg',
         ];
     }

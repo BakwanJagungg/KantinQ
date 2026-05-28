@@ -9,20 +9,17 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up(): void
-    {
-        Schema::table('produks', function (Blueprint $table) {
-            $table->string('status')->default('available');
-        });
-    }
+public function up(): void
+{
+    Schema::table('produks', function (Blueprint $table) {
+        $table->enum('status', ['available', 'unavailable'])->default('available');
+    });
+}
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::table('produks', function (Blueprint $table) {
-            //
-        });
-    }
+public function down(): void
+{
+    Schema::table('produks', function (Blueprint $table) {
+        $table->dropColumn('status');
+    });
+}
 };
