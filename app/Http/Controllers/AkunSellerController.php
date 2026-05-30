@@ -15,13 +15,13 @@ class AkunSellerController extends Controller
     public function sellerMain()
     {
         // Memanggil file view seller-main.blade.php yang ada di dalam folder resources/views/session-seller/
-        return view('session-seller.seller-main');
+        return view('seller.seller-dashboard.seller-main');
     }
 
     // Untuk Menampilkan Tampilan Login Seller
     public function sellerLogin()
     {
-        return view('session-seller/seller-login');
+        return view('seller.seller-auth.seller-login');
     }
 
     // Fungsi untuk proses login seller
@@ -60,14 +60,14 @@ class AkunSellerController extends Controller
     public function indexProfil()
     {
         $seller = Auth::guard('seller')->user();
-        return view('session-seller.profil-seller.index', compact('seller'));
+        return view('seller.seller-profile.index', compact('seller'));
     }
 
     // Edit Profil
     public function editProfil()
     {
         $user = Auth::guard('seller')->user();
-        return view('session-seller.profil-seller.edit', compact('user'));
+        return view('seller.seller-profile.edit', compact('user'));
     }
 
     // Update Profil

@@ -19,13 +19,13 @@ class ProdukController extends Controller
         $produk = produk::where('id_seller', auth('seller')->user()->id)
                         ->latest()
                         ->paginate(10);
-        return view('session-seller.seller-produk', compact('produk'));
+        return view('seller.seller-produk.seller-produk', compact('produk'));
     }
 
     public function sellerProduk()
     {
         // Memanggil file view seller-form-new-produk.blade.php yang ada di dalam folder resources/views/session-seller/
-        return view('session-seller.seller-produk');
+        return view('seller.seller-produk.seller-produk');
     }
 
     /**
@@ -35,7 +35,7 @@ class ProdukController extends Controller
     {
         // untuk memanggil nama kategori untuk ditampilkan dalam pilihan kategori
         $kategori = kategori::all();
-        return view('session-seller.seller-form-new-produk', compact('kategori'));
+        return view('seller.seller-produk.seller-form-new-produk', compact('kategori'));
     }
 
     public function SearchProduk(Request $request)
@@ -51,7 +51,7 @@ class ProdukController extends Controller
             $produk = produk::where('id_seller', $sellerId)->get();
         }
 
-        return view('session-seller.seller-produk', compact('produk'));
+        return view('seller.seller-produk.seller-produk', compact('produk'));
     }
 
     /**
@@ -115,7 +115,7 @@ class ProdukController extends Controller
     {
         $produk = produk::findOrFail($id); // Cari produk berdasarkan ID
         $kategori = kategori::all(); // Ambil kategori untuk dropdown
-        return view('session-seller.seller-edit-produk', compact('produk', 'kategori'));
+        return view('seller.seller-produk.seller-edit-produk', compact('produk', 'kategori'));
     }
 
     /**

@@ -14,7 +14,7 @@ public function create($id)
 {
     $produk = produk::findOrFail($id);
 
-    return view('session-customer.rating-customer.rating', compact('produk'));
+    return view('customer.customer-rating.rating', compact('produk'));
 }
 
 // Method untuk menyimpan rating dan ulasan ke database

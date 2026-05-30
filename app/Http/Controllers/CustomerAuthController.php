@@ -10,7 +10,7 @@ class CustomerAuthController extends Controller
     // Menampilkan form login untuk customer
     public function showLoginForm()
     {
-        return view('session-customer.login-customer');
+        return view('customer.customer-auth.login-customer');
     }
 
     // Memproses request login customer
