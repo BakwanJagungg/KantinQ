@@ -1,4 +1,4 @@
-﻿@extends('customer.customer-layout.layout-customer')
+@extends('customer.customer-layout.layout-customer')
 @section('title', 'Riwayat Pesanan')
 
 @section('styles')
@@ -15,10 +15,139 @@
     .status-success { background: #d1f7df; color: #0f8b4c; }
     .status-process { background: #fff3cd; color: #856404; }
     .status-cancel { background: #ffd6d6; color: #c0392b; }
+    .status-pickup { background: #e8f5e9; color: #2e7d32; }
     .order-item-img { width: 60px; height: 60px; object-fit: cover; border-radius: 12px; }
     .total-price { font-size: 18px; font-weight: 700; color: #590202; }
     .detail-btn { background: #ffc107; color: #590202; border: none; padding: 8px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; transition: 0.3s; display: inline-block; font-size: 14px; }
     .detail-btn:hover { background: #e9b200; color: #590202; }
+
+    /* Pickup PIN Section */
+    .pickup-banner {
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        border: 2px solid #66bb6a;
+        border-radius: 16px;
+        padding: 20px;
+        margin-top: 15px;
+        position: relative;
+        overflow: hidden;
+    }
+    .pickup-banner::before {
+        content: '';
+        position: absolute;
+        top: -30px;
+        right: -30px;
+        width: 100px;
+        height: 100px;
+        background: rgba(102, 187, 106, 0.15);
+        border-radius: 50%;
+    }
+    .pickup-banner .pickup-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #43a047, #66bb6a);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 22px;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(67, 160, 71, 0.3);
+    }
+    .pickup-banner .pickup-label {
+        font-size: 13px;
+        color: #2e7d32;
+        font-weight: 600;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .pickup-banner .pickup-sublabel {
+        font-size: 12px;
+        color: #558b2f;
+        margin-bottom: 0;
+    }
+    .pickup-pin-code {
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 8px;
+        color: #2e7d32;
+        background: white;
+        border: 2px dashed #81c784;
+        border-radius: 12px;
+        padding: 10px 20px;
+        text-align: center;
+        display: inline-block;
+        min-width: 180px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        user-select: all;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .pickup-pin-code:hover {
+        border-color: #43a047;
+        box-shadow: 0 4px 16px rgba(67, 160, 71, 0.2);
+        transform: scale(1.03);
+    }
+    .pickup-pin-hidden {
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 8px;
+        color: #bbb;
+        background: #f5f5f5;
+        border: 2px dashed #ddd;
+        border-radius: 12px;
+        padding: 10px 20px;
+        text-align: center;
+        display: inline-block;
+        min-width: 180px;
+    }
+    .btn-show-pin {
+        background: linear-gradient(135deg, #43a047, #66bb6a);
+        color: white;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(67, 160, 71, 0.3);
+    }
+    .btn-show-pin:hover {
+        background: linear-gradient(135deg, #388e3c, #43a047);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(67, 160, 71, 0.4);
+        color: white;
+    }
+    .btn-show-pin i {
+        margin-right: 6px;
+    }
+    @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(67, 160, 71, 0.4); }
+        50% { box-shadow: 0 0 0 10px rgba(67, 160, 71, 0); }
+    }
+    .pickup-banner.pulse-active {
+        animation: pulseGlow 2s infinite;
+    }
+
+    /* Modal pickup section */
+    .modal-pickup-section {
+        background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+        border-radius: 12px;
+        padding: 16px;
+        margin-top: 10px;
+        border: 1px solid #a5d6a7;
+    }
+    .modal-pickup-section .pin-display {
+        font-family: 'Courier New', monospace;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: 6px;
+        color: #2e7d32;
+    }
 </style>
 @endsection
 
@@ -55,6 +184,8 @@
                 <span class="status-badge status-success mb-2">Selesai</span>
              @elseif($order->status == 'batal' || $order->status == 'dibatalkan')
                 <span class="status-badge status-cancel mb-2">Dibatalkan</span>
+             @elseif($order->status == 'siap_diambil')
+                <span class="status-badge status-pickup mb-2"><i class="fa fa-box mr-1"></i>Siap Diambil</span>
              @else
                 <span class="status-badge status-process mb-2">{{ ucfirst(str_replace('_', ' ', $order->status)) }}</span>
              @endif
@@ -105,6 +236,41 @@
             </a>
           </div>
         </div>
+
+        {{-- Pickup Authentication PIN Section --}}
+        @if($order->status == 'siap_diambil' && $order->kode_unik)
+        <div class="pickup-banner pulse-active mt-3">
+            <div class="d-flex align-items-center">
+                <div class="pickup-icon mr-3">
+                    <i class="fa fa-key"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="pickup-label">Kode Pickup Autentikasi</div>
+                    <p class="pickup-sublabel">Tunjukkan kode ini ke penjual saat mengambil pesanan</p>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <div id="pin-hidden-{{ $order->id }}">
+                    <div class="pickup-pin-hidden">••••••</div>
+                    <div class="mt-2">
+                        <button class="btn-show-pin" onclick="togglePin({{ $order->id }}, '{{ $order->kode_unik }}')">
+                            <i class="fa fa-eye"></i> Tampilkan Kode PIN
+                        </button>
+                    </div>
+                </div>
+                <div id="pin-visible-{{ $order->id }}" style="display: none;">
+                    <div class="pickup-pin-code" title="Klik untuk menyalin" onclick="copyPin('{{ $order->kode_unik }}')">{{ $order->kode_unik }}</div>
+                    <div class="mt-2">
+                        <button class="btn-show-pin" onclick="togglePin({{ $order->id }}, '{{ $order->kode_unik }}')" style="background: linear-gradient(135deg, #757575, #9e9e9e);">
+                            <i class="fa fa-eye-slash"></i> Sembunyikan
+                        </button>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0"><i class="fa fa-info-circle mr-1"></i>Klik kode untuk menyalin</p>
+                </div>
+            </div>
+        </div>
+        @endif
+
       </div>
 
       {{-- Modal Detail --}}
@@ -144,6 +310,18 @@
                         <span class="font-weight-bold">Total Pembayaran:</span>
                         <span class="font-weight-bold" style="font-size: 18px; color: #dc3545;">Rp {{ number_format($order->total_amount ?? $order->total_harga, 0, ',', '.') }}</span>
                     </div>
+
+                    {{-- Pickup PIN in Modal --}}
+                    @if($order->status == 'siap_diambil' && $order->kode_unik)
+                    <div class="modal-pickup-section mt-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-key mr-2" style="color: #2e7d32; font-size: 18px;"></i>
+                            <span class="font-weight-bold" style="color: #2e7d32;">Kode Pickup:</span>
+                            <span class="pin-display ml-auto">{{ $order->kode_unik }}</span>
+                        </div>
+                        <small class="text-muted d-block mt-2"><i class="fa fa-info-circle mr-1"></i>Tunjukkan kode ini saat mengambil pesanan</small>
+                    </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -159,4 +337,55 @@
 
     </div>
 </section>
+@endsection
+
+@section('scripts')
+<script>
+    function togglePin(orderId, pin) {
+        const hiddenEl = document.getElementById('pin-hidden-' + orderId);
+        const visibleEl = document.getElementById('pin-visible-' + orderId);
+
+        if (hiddenEl.style.display === 'none') {
+            hiddenEl.style.display = 'block';
+            visibleEl.style.display = 'none';
+        } else {
+            hiddenEl.style.display = 'none';
+            visibleEl.style.display = 'block';
+        }
+    }
+
+    function copyPin(pin) {
+        navigator.clipboard.writeText(pin).then(function() {
+            // Show toast notification
+            let toast = document.createElement('div');
+            toast.innerHTML = '<i class="fa fa-check-circle mr-2"></i>Kode PIN berhasil disalin!';
+            toast.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#43a047,#66bb6a);color:white;padding:14px 28px;border-radius:12px;font-weight:600;font-size:14px;z-index:9999;box-shadow:0 8px 24px rgba(67,160,71,0.4);animation:fadeInUp 0.4s ease;';
+            document.body.appendChild(toast);
+
+            setTimeout(function() {
+                toast.style.transition = 'opacity 0.4s ease';
+                toast.style.opacity = '0';
+                setTimeout(function() { toast.remove(); }, 400);
+            }, 2000);
+        }).catch(function() {
+            // Fallback for older browsers
+            let textArea = document.createElement('textarea');
+            textArea.value = pin;
+            textArea.style.position = 'fixed';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            alert('Kode PIN berhasil disalin: ' + pin);
+        });
+    }
+</script>
+
+<style>
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+        to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+</style>
 @endsection
