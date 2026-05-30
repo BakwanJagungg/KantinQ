@@ -48,7 +48,7 @@ class CheckoutController extends Controller
 
         $subtotal = $keranjang->sum(fn($item) => $item->produk->harga * $item->jumlah);
 
-        return view('session-customer.checkout', compact('keranjang', 'subtotal', 'customer'));
+        return view('customer.customer-checkout.checkout', compact('keranjang', 'subtotal', 'customer'));
     }
 
     /**
@@ -258,7 +258,7 @@ class CheckoutController extends Controller
         $statusMidtrans = $request->transaction_status;
 
         if ($pesanan->status === 'lunas' || in_array($statusMidtrans, ['settlement', 'capture'])) {
-            return view('session-customer.checkout-sukses', compact('pesanan'));
+            return view('customer.customer-checkout.checkout-sukses', compact('pesanan'));
         }
 
         // Jika belum lunas, tapi sudah sampai di sini, 
@@ -273,7 +273,7 @@ class CheckoutController extends Controller
     {
         $pesanan = Order::where('kode_pesanan', $request->order_id)->first();
 
-        return view('session-customer.checkout-gagal', compact('pesanan'));
+        return view('customer.customer-checkout.checkout-gagal', compact('pesanan'));
     }
 
     public function menunggu(Request $request)
@@ -284,9 +284,9 @@ class CheckoutController extends Controller
 
         // Kalau status sudah lunas, langsung arahkan ke sukses
         if ($pesanan && $pesanan->status === 'lunas') {
-            return view('session-customer.checkout-sukses', compact('pesanan'));
+            return view('customer.customer-checkout.checkout-sukses', compact('pesanan'));
         }
 
-        return view('session-customer.checkout-menunggu', compact('pesanan'));
+        return view('customer.customer-checkout.checkout-menunggu', compact('pesanan'));
     }
 }

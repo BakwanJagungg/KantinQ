@@ -20,7 +20,7 @@ class ProfilCustomerController extends Controller
         // Menggunakan id user untuk mencari data di profil_customers
         $profile = ProfilCustomer::where('user_id', $user->id)->first();
 
-        return view('session-customer.profile-customer.index', compact('user', 'profile'));
+        return view('customer.customer-profile.index', compact('user', 'profile'));
     }
 
     /**
@@ -32,7 +32,7 @@ class ProfilCustomerController extends Controller
         // Konsisten mencari profil berdasarkan user_id
         $profile = ProfilCustomer::where('user_id', $user->id)->first();
 
-        return view('session-customer.profile-customer.edit', compact('user', 'profile'));
+        return view('customer.customer-profile.edit', compact('user', 'profile'));
     }
 
     /**

@@ -11,108 +11,124 @@ use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\FavoritesController;
 use App\Http\Controllers\RatingController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\CustomerAuthController;
 
-Route::get('/', function () {
-    return view('landing');
-});
+// =====================================================================
+// HALAMAN PUBLIK (Bisa Diakses Siapa Saja)
+// =====================================================================
 
-Route::get('/menu', [landingController::class, 'menu'])->name('session-customer.menu');
+Route::get('/', [LandingController::class, 'index']);
 
-
-// REGISTRASI UMUM (Customer & Seller)
-Route::middleware('guest')->group(function () {
-    Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('/register', [RegisterController::class, 'processRegistration']);
-});
-
-// LOGIN CUSTOMER
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [\App\Http\Controllers\CustomerAuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [\App\Http\Controllers\CustomerAuthController::class, 'login']);
-    Route::get('/menu', [landingController::class, 'menu'])->name('session-customer.menu');
-});
-Route::get('/menu', [landingController::class, 'menu'])->name('session-customer.menu');
-
-
-// LOGOUT CUSTOMER
-Route::post('/logout', [\App\Http\Controllers\CustomerAuthController::class, 'logout'])->name('logout')->middleware('auth');
-
-// Tampilan Untuk Seller (Dashboard & Profil)
-Route::middleware('auth:seller')->controller(AkunSellerController::class)->group(function () {
-
-    // SELLER (DASHBOARD)   
-    Route::get('/seller', [dashboardSeller::class, 'index'])->name('master');
-    // Route untuk mengubah status toko 
-    Route::post('/dashboard-seller/toggle-status', [dashboardSeller::class, 'toggleStatus'])->name('seller.toggle-status');
-
-    //  ROUTE  UNTUK FITUR REAL-TIME ANTREAN 
-    Route::get('/seller/orders/data', [dashboardSeller::class, 'getOrderData'])->name('seller.orders.data');
-    Route::post('/seller/orders/{id}/status', [dashboardSeller::class, 'updateOrderStatus'])->name('seller.orders.status');
-    Route::get('/seller/orders/check-new', [dashboardSeller::class, 'checkIncomingOrders'])->name('seller.orders.checkNew');
-
-
-    // --- FITUR PROFIL SELLER ---
-    Route::get('/seller/profil', 'indexProfil')->name('profil-seller.index');
-    Route::get('/seller/profil/edit', 'editProfil')->name('profil-seller.edit');
-    Route::put('/seller/profil/update', 'updateProfil')->name('profil-seller.update');
-    // ---------------------------
-
-    Route::get('/seller-produk', [ProdukController::class, 'index'])->name('produk.index');
-    Route::get('/seller-tambah-produk', [ProdukController::class, 'create'])->name('produk.create');
-    Route::get('/seller-edit-produk/{id}', [ProdukController::class, 'edit'])->name('produk.edit');
-    Route::post('/seller-update-produk/{id}', [ProdukController::class, 'update'])->name('produk.update');
-
-    Route::post('/seller-simpan-produk', [ProdukController::class, 'simpan'])->name('produk.simpan');
-    Route::delete('/seller-hapus-produk/{id}', [ProdukController::class, 'destroy'])->name('produk.destroy');
-});
+// Halaman Menu bisa diakses siapa saja (termasuk tamu / belum login)
+Route::get('/menu', [LandingController::class, 'menu'])->name('customer.customer-menu.menu');
 
 // search menu produk
 Route::get('/SearchProduk', [ProdukController::class, 'SearchProduk']);
 
-// Tampilan Login Untuk Seller
+
+// =====================================================================
+// AUTH CUSTOMER (Hanya Bisa Diakses Tamu / Belum Login)
+// =====================================================================
+
+Route::middleware('guest')->group(function () {
+    // Registrasi
+    Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::post('/register', [RegisterController::class, 'processRegistration']);
+
+    // Login Customer
+    Route::get('/login', [CustomerAuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [CustomerAuthController::class, 'login']);
+});
+
+// Logout Customer (harus sudah login)
+Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+
+// =====================================================================
+// FITUR CUSTOMER (Harus Login sebagai Customer - default guard)
+// =====================================================================
+
+Route::middleware(['auth'])->group(function () {
+    // Profil Customer
+    Route::get('/profil-customer', [ProfilCustomerController::class, 'index'])->name('profil-customer.index');
+    Route::get('/profil-customer/edit', [ProfilCustomerController::class, 'edit'])->name('profil-customer.edit');
+    Route::post('/profil-customer/update', [ProfilCustomerController::class, 'updateProfil'])->name('profil-customer.update');
+
+    // Keranjang
+    Route::get('/keranjang', [KeranjangController::class, 'tampilkanKeranjang'])->name('keranjang');
+    Route::post('/keranjang/tambah/{id}', [KeranjangController::class, 'tambahKeKeranjang'])->name('tambahKeKeranjang');
+    Route::post('/keranjang/update-jumlah/{id}', [KeranjangController::class, 'updateJumlah'])->name('keranjang.updateJumlah');
+    Route::delete('/keranjang/{id}', [KeranjangController::class, 'hapusItem'])->name('hapusKeranjang');
+
+    // Checkout & Pembayaran
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout/proses', [CheckoutController::class, 'store'])->name('checkout.proses');
+    Route::get('/checkout/sukses', [CheckoutController::class, 'sukses'])->name('checkout.sukses');
+    Route::get('/checkout/gagal', [CheckoutController::class, 'gagal'])->name('checkout.gagal');
+    Route::get('/checkout/menunggu/{order_id}', [CheckoutController::class, 'menunggu'])->name('checkout.menunggu');
+
+    // Favorit
+    Route::get('/favorites', [FavoritesController::class, 'index'])->name('favorites.index');
+    Route::post('/favorites/toggle/{id_produk}', [FavoritesController::class, 'toggleFavorite'])->name('favorites.toggle');
+    Route::delete('/favorites/{id}', [FavoritesController::class, 'destroy'])->name('favorites.destroy');
+
+    // Riwayat Pesanan
+    Route::get('/history', [OrderController::class, 'historyCustomer'])->name('customer.history');
+    Route::post('/pesan-lagi/{id}', [OrderController::class, 'pesanLagi'])->name('customer.pesan-lagi');
+    Route::get('/invoice/{id}', [OrderController::class, 'downloadInvoice'])->name('customer.invoice');
+
+    // Rating & Ulasan
+    Route::get('/rating/{id}', [RatingController::class, 'create'])->name('rating.create');
+    Route::post('/rating/store', [RatingController::class, 'store'])->name('ratings.store');
+});
+
+
+// =====================================================================
+// AUTH SELLER (Hanya Bisa Diakses Tamu Seller / Belum Login Seller)
+// =====================================================================
+
 Route::middleware('guest:seller')->controller(AkunSellerController::class)->group(function () {
     Route::get('/seller-login', 'sellerLogin')->name('login-seller');
     Route::post('/seller-login', 'sellerLogins');
 });
 
-
-// LOGOUT SELLER 
+// Logout Seller
 Route::post('/seller-logout', [AkunSellerController::class, 'sellerLogout'])->name('seller.logout');
 
 
-// FITUR CUSTOMER
-Route::middleware(['auth'])->group(function () {
-    Route::get('/profil-customer', [ProfilCustomerController::class, 'index'])->name('profil-customer.index');
-    Route::get('/profil-customer/edit', [ProfilCustomerController::class, 'edit'])->name('profil-customer.edit');
-    Route::post('/profil-customer/update', [ProfilCustomerController::class, 'updateProfil'])->name('profil-customer.update');
-    Route::get('/keranjang', [KeranjangController::class, 'tampilkanKeranjang'])->name('keranjang');
-    Route::post('/keranjang/update-jumlah/{id}', [KeranjangController::class, 'updateJumlah'])->name('keranjang.updateJumlah');
-    Route::delete('/keranjang/{id}', [KeranjangController::class, 'hapusItem'])->name('hapusKeranjang');
-    Route::post('/keranjang/tambah/{id}', [KeranjangController::class, 'tambahKeKeranjang'])->name('tambahKeKeranjang');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout');
+// =====================================================================
+// FITUR SELLER (Harus Login sebagai Seller)
+// =====================================================================
 
-    // ── CHECKOUT & PEMBAYARAN ─────────────────────────────────
-    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-    Route::post('/checkout/proses', [CheckoutController::class, 'proses'])->name('checkout.proses');
-    Route::get('/checkout/sukses', [CheckoutController::class, 'sukses'])->name('checkout.sukses');
-    Route::get('/checkout/gagal', [CheckoutController::class, 'gagal'])->name('checkout.gagal');
-    Route::get('/checkout/menunggu/{order_id}', [CheckoutController::class, 'menunggu'])->name('checkout.menunggu');
+Route::middleware('auth:seller')->controller(AkunSellerController::class)->group(function () {
 
+    // Dashboard Seller
+    Route::get('/seller', [dashboardSeller::class, 'index'])->name('master');
+    Route::post('/dashboard-seller/toggle-status', [dashboardSeller::class, 'toggleStatus'])->name('seller.toggle-status');
 
-    // Favorit (Akses Halaman & Hapus)
-    Route::get('/favorites', [FavoritesController::class, 'index'])->name('favorites.index');
-    Route::delete('/favorites/{id}', [FavoritesController::class, 'destroy'])->name('favorites.destroy');
+    // Real-time Antrean
+    Route::get('/seller/orders/data', [dashboardSeller::class, 'getOrderData'])->name('seller.orders.data');
+    Route::post('/seller/orders/{id}/status', [dashboardSeller::class, 'updateOrderStatus'])->name('seller.orders.status');
+    Route::get('/seller/orders/check-new', [dashboardSeller::class, 'checkIncomingOrders'])->name('seller.orders.checkNew');
+
+    // Profil Seller
+    Route::get('/seller/profil', 'indexProfil')->name('profil-seller.index');
+    Route::get('/seller/profil/edit', 'editProfil')->name('profil-seller.edit');
+    Route::put('/seller/profil/update', 'updateProfil')->name('profil-seller.update');
+
+    // Produk Seller
+    Route::get('/seller-produk', [ProdukController::class, 'index'])->name('produk.index');
+    Route::get('/seller-tambah-produk', [ProdukController::class, 'create'])->name('produk.create');
+    Route::get('/seller-edit-produk/{id}', [ProdukController::class, 'edit'])->name('produk.edit');
+    Route::post('/seller-update-produk/{id}', [ProdukController::class, 'update'])->name('produk.update');
+    Route::post('/seller-simpan-produk', [ProdukController::class, 'simpan'])->name('produk.simpan');
+    Route::delete('/seller-hapus-produk/{id}', [ProdukController::class, 'destroy'])->name('produk.destroy');
 });
 
-Route::post('/favorites/toggle/{id_produk}', [FavoritesController::class, 'toggleFavorite'])->name('favorites.toggle');
 
-//ROUTE UNTUK RATING & ULASAN
-Route::get('/rating/{id}', [RatingController::class, 'create'])->name('rating.create');
+// =====================================================================
+// MIDTRANS PAYMENT GATEWAY CALLBACK (Tidak Perlu Auth)
+// =====================================================================
 
-Route::post('/rating/store', [RatingController::class, 'store'])->name('rating.store');
-
-Route::get('/history', [App\Http\Controllers\OrderController::class, 'historyCustomer'])->name('customer.history');
-// Route untuk fitur Customer: Pesan Lagi & Download Struk
-Route::post('/pesan-lagi/{id}', [App\Http\Controllers\OrderController::class, 'pesanLagi'])->name('customer.pesan-lagi');
-Route::get('/invoice/{id}', [App\Http\Controllers\OrderController::class, 'downloadInvoice'])->name('customer.invoice');
 Route::post('/midtrans/callback', [CheckoutController::class, 'callback']);

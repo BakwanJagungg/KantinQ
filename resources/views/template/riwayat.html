@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Pesanan - KantinQ</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Custom styles for this template -->
+    <link href="css/style.css" rel="stylesheet" />
+    <!-- responsive style -->
+    <link href="css/responsive.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+  <style>
+    body {
+      background-color: #f4f6f9;
+      font-family: 'Poppins', sans-serif;
+    }
+    .page-title {
+      
+      color: #590202;
+      border: #f5f5f5;
+      padding: 25px 30px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(89, 2, 2, 0.2);
+    }
+
+    .page-title p {
+      color: #590202; 
+    }
+
+
+    .history-section {
+      padding: 60px 0;
+    }
+
+    .page-title h2 {
+      font-weight: 700;
+      color: #bf1d1d;
+    }
+
+    .page-title p {
+      color: #777;
+    }
+
+    .history-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+      margin-bottom: 25px;
+      transition: 0.3s;
+    }
+
+    .history-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .order-id {
+      font-size: 18px;
+      font-weight: 700;
+      color: #222;
+    }
+
+    .order-date {
+      font-size: 14px;
+      color: #888;
+    }
+
+    .status-badge {
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-success {
+      background: #d1f7df;
+      color: #0f8b4c;
+    }
+
+    .status-process {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-cancel {
+      background: #ffd6d6;
+      color: #c0392b;
+    }
+
+    .menu-item {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .menu-name {
+      font-weight: 600;
+      color: #222;
+    }
+
+    .menu-price {
+      color: #f39c12;
+      font-weight: 700;
+    }
+
+    .total-section {
+      border-top: 1px dashed #ddd;
+      padding-top: 15px;
+      margin-top: 15px;
+    }
+
+    .btn-detail {
+      background: #ffc107;
+      border: none;
+      color: white;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 10px 18px;
+      transition: 0.3s;
+    }
+
+    .btn-detail:hover {
+      background: #e0a800;
+    }
+
+    .empty-history {
+      background: white;
+      padding: 50px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    .empty-history i {
+      font-size: 70px;
+      color: #ffc107;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <section class="history-section">
+    <div class="container">
+
+      <!-- TITLE -->
+       
+      <div class="page-title mb-5">
+        <h2>Riwayat Pesanan</h2>
+        <p>Lihat semua pesanan yang pernah kamu lakukan</p>
+      </div>
+
+      <!-- ORDER CARD -->
+      <div class="history-card">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+          <div>
+            <div class="order-id">
+              #KTQ-2026-001
+            </div>
+
+            <div class="order-date">
+              27 Mei 2026 • 13:20 WIB
+            </div>
+          </div>
+
+          <span class="status-badge status-success">
+            <i class="fa fa-circle-check"></i> Selesai
+          </span>
+
+        </div>
+
+        <!-- MENU -->
+        <div class="menu-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="menu-name">Burger Special</div>
+            <small class="text-muted">Qty: 2</small>
+          </div>
+
+          <div class="menu-price">
+            Rp 40.000
+          </div>
+        </div>
+
+        <div class="menu-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="menu-name">Es Teh Manis</div>
+            <small class="text-muted">Qty: 1</small>
+          </div>
+
+          <div class="menu-price">
+            Rp 5.000
+          </div>
+        </div>
+
+        <!-- TOTAL -->
+        <div class="total-section d-flex justify-content-between align-items-center">
+
+          <div>
+            <strong>Total Pembayaran</strong>
+          </div>
+
+          <div class="menu-price fs-5">
+            Rp 45.000
+          </div>
+
+        </div>
+
+        <!-- BUTTON -->
+        <div class="mt-4 text-end">
+          <button class="btn-detail">
+            <i class="fa fa-eye"></i>
+            Detail Pesanan
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ORDER CARD -->
+      <div class="history-card">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+          <div>
+            <div class="order-id">
+              #KTQ-2026-002
+            </div>
+
+            <div class="order-date">
+              25 Mei 2026 • 10:15 WIB
+            </div>
+          </div>
+
+          <span class="status-badge status-process">
+            <i class="fa fa-spinner"></i> Diproses
+          </span>
+
+        </div>
+
+        <!-- MENU -->
+        <div class="menu-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="menu-name">Nasi Goreng Jumbo</div>
+            <small class="text-muted">Qty: 1</small>
+          </div>
+
+          <div class="menu-price">
+            Rp 25.000
+          </div>
+        </div>
+
+        <!-- TOTAL -->
+        <div class="total-section d-flex justify-content-between align-items-center">
+
+          <div>
+            <strong>Total Pembayaran</strong>
+          </div>
+
+          <div class="menu-price fs-5">
+            Rp 25.000
+          </div>
+
+        </div>
+
+        <!-- BUTTON -->
+        <div class="mt-4 text-end">
+          <button class="btn-detail">
+            <i class="fa fa-eye"></i>
+            Detail Pesanan
+          </button>
+        </div>
+
+      </div>
+       <a href="menu.html" class="text-decoration-none d-inline-flex align-items-center mb-4" style="color: #590202; font-weight: 600; font-size: 15px; transition: transform 0.3s;">
+          <i class="fa-solid fa-arrow-left me-2"></i> Kembali ke Menu
+        </a>
+
+      <!-- EMPTY STATE -->
+      <!--
+      <div class="empty-history">
+        <i class="fa fa-box-open"></i>
+        <h4 class="fw-bold">Belum Ada Pesanan</h4>
+        <p class="text-muted">
+          Kamu belum pernah melakukan pemesanan
+        </p>
+      </div>
+      -->
+
+    </div>
+  </section>
+
+</body>
+
+</html>

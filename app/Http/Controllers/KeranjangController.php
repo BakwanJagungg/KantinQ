@@ -73,7 +73,7 @@ class KeranjangController extends Controller
                             ->where('id_profil_customer', $profil->id)
                             ->get();
 
-        return view('session-customer.keranjang', compact('keranjang'));
+        return view('customer.customer-keranjang.keranjang', compact('keranjang'));
     }
 
     public function hapusItem(int $id) {

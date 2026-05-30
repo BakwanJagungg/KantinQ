@@ -22,7 +22,7 @@ class FavoritesController extends Controller
             ->latest()
             ->get();
 
-        return view('session-customer.favorite-customer.index', compact('favorites'));
+        return view('customer.customer-favorite.index', compact('favorites'));
     }
 
     public function toggleFavorite(Request $request, $id_produk)
@@ -56,10 +56,23 @@ class FavoritesController extends Controller
             $favorite->delete();
             $pesan = 'Menu berhasil dihapus dari favorit!';
         } else {
+            // Cari id_order dari pesanan selesai/lunas yang mengandung produk ini
+            $orderId = $request->id_order;
+            if (!$orderId) {
+                $orderDenganProduk = Order::where('id_profil_customer', $customer->id)
+                    ->whereIn('status', ['selesai', 'lunas'])
+                    ->whereHas('orderItems', function ($query) use ($id_produk) {
+                        $query->where('id_produk', $id_produk);
+                    })
+                    ->latest()
+                    ->first();
+                $orderId = $orderDenganProduk ? $orderDenganProduk->id : null;
+            }
+
             Favorite::create([
                 'id_user'   => $user->id,
                 'id_produk' => $id_produk,
-                'id_order'  => $request->id_order ?? null 
+                'id_order'  => $orderId,
             ]);
             $pesan = 'Menu berhasil ditambahkan ke favorit!';
         }

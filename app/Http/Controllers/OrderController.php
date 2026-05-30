@@ -31,7 +31,7 @@ class OrderController extends Controller
             ->pluck('produk_id')
             ->toArray();
 
-        return view('session-customer.history', compact('orders', 'ratedProductIds'));
+        return view('customer.customer-order.history', compact('orders', 'ratedProductIds'));
     }
 
     // Fitur Pesan Lagi 
@@ -56,7 +56,7 @@ class OrderController extends Controller
                     keranjang::create([
                         'id_profil_customer' => $customer->id,
                         'id_produk' => $item->id_produk,
-                        'id_seller' => $item->id_seller,
+                        'id_seller' => $produk->id_seller,
                         'jumlah' => $item->quantity, 
                     ]);
                 }
@@ -75,7 +75,7 @@ class OrderController extends Controller
             return back()->with('error', 'Struk hanya untuk pesanan yang sudah selesai.');
         }
 
-        $pdf = Pdf::loadView('session-customer.invoice', compact('order'));
+        $pdf = Pdf::loadView('customer.customer-order.invoice', compact('order'));
         return $pdf->download('Invoice_KantinQ_' . $order->kode_pesanan . '.pdf');
     }
 
@@ -111,11 +111,11 @@ class OrderController extends Controller
 
         // Mengunduh Laporan Pembukuan Seller
         if ($request->has('download_pdf')) {
-            $pdf = Pdf::loadView('session-seller.laporan-pdf', compact('orders', 'totalPendapatan', 'totalPesanan', 'request'));
+            $pdf = Pdf::loadView('seller.seller-dashboard.laporan-pdf', compact('orders', 'totalPendapatan', 'totalPesanan', 'request'));
             return $pdf->download('Laporan_Penjualan_KantinQ_' . now()->format('Ymd') . '.pdf');
         }
 
-        return view('session-seller.history', compact('orders', 'totalPendapatan', 'totalPesanan'));
+        return view('seller.seller-dashboard.history', compact('orders', 'totalPendapatan', 'totalPesanan'));
     }
 
     // Fitur Update Status (Untuk Seller)

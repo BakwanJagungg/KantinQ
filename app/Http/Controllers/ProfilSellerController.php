@@ -11,7 +11,7 @@ class ProfilSellerController extends Controller {
 
     public function index() {
         $user = Auth::guard('seller')->user(); 
-        return view('profilSeller.index', compact('user')); 
+        return view('seller.seller-profile.index', compact('user')); 
     }
 
     public function edit() {
@@ -19,7 +19,7 @@ class ProfilSellerController extends Controller {
         if (!$user) {
             return redirect('/seller-login')->with('error', 'Sesi habis, silakan login kembali.');
         }
-        return view('profilSeller.edit', compact('user'));
+        return view('seller.seller-profile.edit', compact('user'));
     }
 
     public function updateProfil(Request $request) {
