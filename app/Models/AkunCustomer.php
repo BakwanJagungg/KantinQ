@@ -12,12 +12,13 @@ class AkunCustomer extends Authenticatable
 
     protected $table = 'users';
 
-    protected $fillable = [
+   protected $fillable = [
         'name',
         'nomor_handphone', 
         'email',
         'password',
         'foto', 
+        'role', 
     ];
 
     protected $hidden = [

@@ -25,23 +25,18 @@ class AkunSellerController extends Controller
     }
 
     // Fungsi untuk proses login seller
-    public function sellerLogins(Request $request)
-    {
-        $validated = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|string|min:8',
-        ]);
+public function sellerLogins(Request $request) 
+{
+    $credentials = $request->only('email', 'password');
 
-        if (Auth::guard('seller')->attempt($validated)) {
-            $request->session()->regenerate();
+    if (Auth::guard('seller')->attempt($credentials)) {
+        $request->session()->regenerate();
 
-            return redirect()->intended('/seller-produk');
-        }
-
-        throw ValidationException::withMessages([
-            'email' => 'Email atau Password yang Anda masukkan salah.',
-        ]);
+        return redirect()->route('master'); 
     }
+
+    return back()->withErrors(['email' => 'Login gagal!']);
+}
 
     // Fungsi untuk proses logout seller
     public function sellerLogout(Request $request)
@@ -69,34 +64,67 @@ class AkunSellerController extends Controller
         $user = Auth::guard('seller')->user();
         return view('seller.seller-profile.edit', compact('user'));
     }
+    // Fungsi untuk mengubah status Buka / Tutup dari tombol header
+    public function toggleStatus()
+{
+    $seller = \App\Models\seller::findOrFail(auth('seller')->user()->id);
 
-    // Update Profil
+    $kolom = 'status'; 
+    
+    if (array_key_exists('status_toko', $seller->getAttributes())) {
+        $kolom = 'status_toko';
+    } elseif (array_key_exists('is_open', $seller->getAttributes())) {
+        $kolom = 'is_open';
+    }
+
+    $currentValue = strtolower((string)$seller->$kolom);
+
+    if ($currentValue == 'buka' || $currentValue == '1' || $currentValue == 'open') {
+        $seller->$kolom = (is_numeric($seller->$kolom) || $kolom == 'is_open') ? 0 : 'tutup';
+    } else {
+        $seller->$kolom = (is_numeric($seller->$kolom) || $kolom == 'is_open') ? 1 : 'buka';
+    }
+
+    $seller->save();
+
+    return redirect()->back()->with('success', 'Status toko berhasil diperbarui!');
+}
+
+
+  // Update Profil
     public function updateProfil(Request $request)
     {
         $user = Auth::guard('seller')->user();
         $akun = AkunSellerModel::find($user->id);
 
         $request->validate([
-            'nama_toko' => 'required|string|max:255',
-            'nomor_hp' => 'required|string|max:20',
+            'nama_toko'      => 'required|string|max:255',
             'deskripsi_toko' => 'nullable|string',
-            'foto_profil' => 'nullable|image|mimes:jpeg,png,jpg|max:800',
+            'foto_toko'      => 'nullable|image|mimes:jpeg,png,jpg|max:2048', 
         ]);
 
         $akun->nama_toko = $request->nama_toko;
-        $akun->nomor_hp = $request->nomor_hp;
         $akun->deskripsi_toko = $request->deskripsi_toko;
-
-        if ($request->hasFile('foto_profil')) {
+        
+        if ($request->hasFile('foto_toko')) {
+            
             if ($akun->foto_profil && Storage::disk('public')->exists($akun->foto_profil)) {
                 Storage::disk('public')->delete($akun->foto_profil);
             }
-            $path = $request->file('foto_profil')->store('profil-seller', 'public');
+            
+            $path = $request->file('foto_toko')->store('profil-seller', 'public');
+            
             $akun->foto_profil = $path;
         }
 
         $akun->save();
 
         return redirect()->route('profil-seller.index')->with('success', 'Profil berhasil diperbarui!');
+    }
+
+   // Fungsi untuk menampilkan halaman Invoice
+    public function invoice()
+    {
+        return view('seller.seller-produk.invoice');
     }
 }

@@ -13,7 +13,7 @@ class KategoriSeeder extends Seeder
             ['nama_kategori' => 'Makanan Berat'],
             ['nama_kategori' => 'Camilan'],
             ['nama_kategori' => 'Minuman'],
-            ['nama_kategori' => 'Lainnya'], //untuk kategori lain-lain, misalnya alat tulis, pakaian, dll
+            ['nama_kategori' => 'Lainnya'], 
         ];
 
         foreach ($kategori as $k) {

@@ -3,66 +3,68 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\AkunSellerModel;
-// Menggunakan model AkunCustomer untuk menyimpan data customer
 use App\Models\AkunCustomer; 
+use App\Models\AkunSellerModel;
 use Illuminate\Support\Facades\Hash;
 
 class RegisterController extends Controller
 {
-    // Fungsi untuk menampilkan form pendaftaran (gabungan)
+    
     public function showRegistrationForm()
     {
-        // Ubah pemanggilan view karena file berada di dalam folder 'register'
-        return view('register.auth-register');
+        return view('auth.unified-auth');
     }
 
-    // Fungsi untuk memproses data pendaftaran
+   
     public function processRegistration(Request $request)
     {
-        // Menyimpan data registrasi berdasarkan peran (role) yang dipilih
-        if ($request->role === 'seller') {
-            
-            // Validasi input khusus untuk pendaftaran seller
-            $request->validate([
-                'username' => 'required', // Nama Toko
-                'nomor_hp' => 'required', // Nomor WhatsApp
-                'email' => 'required|email|unique:seller,email',
-                'password' => 'required|min:8|confirmed',
-            ]);
+     
+        $commonRules = [
+            'role' => 'required|in:customer,seller',
+            'email' => 'required|string|email|max:255', 
+            'password' => 'required|string|min:8|confirmed',
+        ];
 
-            // Menyimpan data seller ke tabel 'seller'
-            AkunSellerModel::create([
-                'username' => $request->username,
-                'nomor_hp' => $request->nomor_hp,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-            ]);
-
-            return redirect('/seller-login')->with('success', 'Registrasi Berhasil');
-
-        } else if ($request->role === 'customer') {
-
-            // Validasi input khusus untuk pendaftaran customer
-            $request->validate([
-                'username' => 'required', // Nama Pribadi
-                'nomor_handphone' => 'required', // Nomor Handphone
-                'email' => 'required|email|unique:users,email',
-                'password' => 'required|min:8|confirmed',
-            ]);
-
-            // Menyimpan data customer ke tabel 'users' menggunakan model AkunCustomer
-            AkunCustomer::create([
-                'name' => $request->username, // Map username input ke kolom name
-                'nomor_handphone' => $request->nomor_handphone,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-            ]);
-
-            return redirect('/login')->with('success', 'Registrasi Berhasil');
-
-        } else {
-            return back()->withErrors(['role' => 'Role tidak valid.']);
+        // 2. Tambahan aturan khusus berdasarkan role
+        if ($request->role === 'customer') {
+            $commonRules['username'] = 'required|string|max:255';
+            $commonRules['email'] .= '|unique:users,email'; 
         }
+
+        if ($request->role === 'seller') {
+            $commonRules['nama_toko'] = 'required|string|max:255';
+            $commonRules['username'] = 'required|string|max:255'; 
+            $commonRules['nomor_hp'] = 'required|string|max:20';
+        }
+
+        
+        $request->validate($commonRules);
+
+        if ($request->role === 'customer') {
+            AkunCustomer::create([
+                'name' => $request->username, 
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                
+            ]);
+
+            return redirect('/login')->with('success', 'Akun Customer berhasil dibuat! Silakan Sign In.');
+        }
+        
+        if ($request->role === 'seller') {
+            AkunSellerModel::create([
+                'nama_toko' => $request->nama_toko,
+                'username' => $request->username,
+                'email' => $request->email,
+                'nomor_hp' => $request->nomor_hp,
+                'password' => Hash::make($request->password),
+                'is_open' => 0, 
+            ]);
+
+            return redirect('/login')->with('success', 'Akun Seller berhasil dibuat! Silakan Sign In.')->with('login_type', 'seller');
+        }
+
+       
+        return back()->withErrors(['role' => 'Terjadi kesalahan sistem, silakan coba lagi.']);
     }
 }
