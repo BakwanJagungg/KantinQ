@@ -88,7 +88,6 @@ Route::middleware('auth:seller')->controller(AkunSellerController::class)->group
     Route::get('/seller-produk', [ProdukController::class, 'index'])->name('produk.index');
     Route::get('/seller-tambah-produk', [ProdukController::class, 'create'])->name('produk.create');
     Route::get('/seller-edit-produk/{id}', [ProdukController::class, 'edit'])->name('produk.edit');
-    Route::get('/seller/api/cek-pesanan-baru', [App\Http\Controllers\PesananController::class, 'cekPesananBaru']);
     Route::get('/seller/dashboard', [App\Http\Controllers\AkunSellerController::class, 'sellerMain'])->name('master');
     Route::get('/seller/invoice', [App\Http\Controllers\AkunSellerController::class, 'invoice'])->name('seller.invoice');
     Route::post('/seller-update-produk/{id}', [ProdukController::class, 'update'])->name('produk.update');
