@@ -18,4 +18,8 @@ class ProfilCustomer extends Model
     public function akun() {
         return $this->belongsTo(AkunCustomer::class, 'user_id', 'id');
     }
+
+    public function user() {
+        return $this->belongsTo(AkunCustomer::class, 'user_id', 'id');
+    }
 }
