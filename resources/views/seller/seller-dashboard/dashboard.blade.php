@@ -15,6 +15,13 @@
     </div>
 @endif
 
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show m-b-20" role="alert">
+        <i class="fa-solid fa-triangle-exclamation me-2"></i>{{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
 <div class="row row-tight">
     <div class="col-sm-6 col-lg-3">
         <article class="stat-card">
@@ -73,33 +80,34 @@
                             </td>
                             
                             <td class="align-middle text-center">
-                                <form action="{{ route('seller.pesanan.update_status', $order->id) }}" method="POST" style="margin: 0;">
-                                    @csrf
-                                    
-                                    @if($order->status == 'baru' || $order->status == 'lunas')
-                                        <input type="hidden" name="status" value="diproses">
-                                        <button type="submit" class="btn btn-sm btn-success" style="border-radius: 6px;">
-                                            <i class="fa-solid fa-fire-burner me-1"></i> Proses Masak
-                                        </button>
-
-                                    @elseif($order->status == 'diproses')
-                                        <input type="hidden" name="status" value="siap_diambil">
-                                        <button type="submit" class="btn btn-sm btn-primary" style="border-radius: 6px;">
-                                            <i class="fa-solid fa-bell me-1"></i> Siap Diambil
-                                        </button>
-
-                                    @elseif($order->status == 'siap_diambil')
-                                        <input type="hidden" name="status" value="selesai">
-                                        <button type="submit" class="btn btn-sm btn-dark" style="border-radius: 6px;">
-                                            <i class="fa-solid fa-check-double me-1"></i> Selesaikan
-                                        </button>
+                                @if($order->status == 'siap_diambil')
+                                    <!-- Tombol trigger Modal Pickup -->
+                                    <button type="button" class="btn btn-sm btn-dark" style="border-radius: 6px;" data-bs-toggle="modal" data-bs-target="#modalPickup{{ $order->id }}">
+                                        <i class="fa-solid fa-check-double me-1"></i> Selesaikan
+                                    </button>
+                                @else
+                                    <form action="{{ route('seller.pesanan.update_status', $order->id) }}" method="POST" style="margin: 0;">
+                                        @csrf
                                         
-                                    @elseif($order->status == 'selesai')
-                                        <a href="{{ route('seller.invoice') }}" class="btn btn-sm btn-outline-secondary" style="border-radius: 6px;">
-                                            <i class="fa-solid fa-file-invoice me-1"></i> Invoice
-                                        </a>
-                                    @endif
-                                </form>
+                                        @if($order->status == 'baru' || $order->status == 'lunas')
+                                            <input type="hidden" name="status" value="diproses">
+                                            <button type="submit" class="btn btn-sm btn-success" style="border-radius: 6px;">
+                                                <i class="fa-solid fa-fire-burner me-1"></i> Proses Masak
+                                            </button>
+
+                                        @elseif($order->status == 'diproses')
+                                            <input type="hidden" name="status" value="siap_diambil">
+                                            <button type="submit" class="btn btn-sm btn-primary" style="border-radius: 6px;">
+                                                <i class="fa-solid fa-bell me-1"></i> Siap Diambil
+                                            </button>
+                                            
+                                        @elseif($order->status == 'selesai')
+                                            <a href="{{ route('seller.invoice') }}" class="btn btn-sm btn-outline-secondary" style="border-radius: 6px;">
+                                                <i class="fa-solid fa-file-invoice me-1"></i> Invoice
+                                            </a>
+                                        @endif
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                         @empty
@@ -113,4 +121,46 @@
         </section>
     </div>
 </div>
+@push('modals')
+@foreach($riwayatPesanan as $order)
+    @if($order->status == 'siap_diambil')
+        <!-- Modal Pickup Auth -->
+        <div class="modal fade text-start" id="modalPickup{{ $order->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" style="border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                    <form action="{{ route('seller.pesanan.update_status', $order->id) }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="status" value="selesai">
+                        <div class="modal-header" style="background: linear-gradient(135deg, #1e293b, #0f172a); border-bottom: none;">
+                            <h5 class="modal-title font-weight-bold text-white" style="color: #ffffff !important; margin: 0;"><i class="fa-solid fa-shield-halved me-2"></i>Autentikasi Pickup #{{ $order->kode_pesanan ?? $order->id }}</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1) grayscale(100%) brightness(200%);"></button>
+                        </div>
+                        <div class="modal-body p-4 bg-light">
+                            <div class="text-center mb-4">
+                                <div class="d-inline-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm mb-3" style="width: 70px; height: 70px;">
+                                    <i class="fa-solid fa-user-check" style="font-size: 30px; color: #3b82f6;"></i>
+                                </div>
+                                <h6 class="mb-0 text-muted">Pesanan atas nama</h6>
+                                <h4 class="font-weight-bold text-dark mt-1">{{ $order->profilCustomer->name ?? 'User' }}</h4>
+                            </div>
+                            <div class="form-group mb-3 text-center">
+                                <label for="pin" class="form-label font-weight-bold text-dark">Masukkan 6-Digit PIN Pelanggan</label>
+                                <input type="text" name="pin" class="form-control form-control-lg text-center mx-auto shadow-sm" style="letter-spacing: 12px; font-size: 28px; font-weight: 800; color: #0f172a; max-width: 250px; border: 2px dashed #cbd5e1;" maxlength="6" placeholder="••••••" required autocomplete="off">
+                                <div class="mt-3 p-3 bg-white rounded shadow-sm border-start border-warning border-4 text-start">
+                                    <small class="text-muted"><i class="fa-solid fa-circle-info text-warning me-2"></i>Minta pelanggan untuk menunjukkan kode PIN dari riwayat pesanan mereka sebelum menyerahkan makanan.</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-white border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between">
+                            <button type="button" class="btn btn-light border px-4" data-bs-dismiss="modal" style="border-radius: 8px;">Batal</button>
+                            <button type="submit" class="btn btn-success px-4" style="border-radius: 8px;"><i class="fa-solid fa-check-circle me-1"></i> Verifikasi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endif
+@endforeach
+@endpush
+
 @endsection

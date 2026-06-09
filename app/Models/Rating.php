@@ -13,7 +13,12 @@ class Rating extends Model
         'ulasan',
     ];
     public function produk()
-{
-    return $this->belongsTo(produk::class, 'produk_id', 'id');
-}
+    {
+        return $this->belongsTo(produk::class, 'produk_id', 'id');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(AkunCustomer::class, 'user_id', 'id');
+    }
 }

@@ -216,13 +216,20 @@
                 <div class="text-muted small">{{ $item->quantity ?? $item->jumlah }} x Rp {{ number_format($item->price ?? $item->harga ?? 0, 0, ',', '.') }}</div>
               </div>
               @if(($order->status == 'selesai' || $order->status == 'lunas') && $item->produk)
-                  @if(!in_array($item->id_produk, $ratedProductIds ?? []))
-                      <div>
-                          <a href="{{ route('rating.create', $item->id_produk) }}" class="btn btn-sm btn-warning text-white font-weight-bold" style="border-radius: 8px;">
+                  <div class="d-flex align-items-center mt-2">
+                      @if(!in_array($item->id_produk, $ratedProductIds ?? []))
+                          <a href="{{ route('rating.create', $item->id_produk) }}" class="btn btn-sm btn-warning text-white font-weight-bold mr-2" style="border-radius: 8px;">
                               <i class="fa fa-star mr-1"></i> Ulasan
                           </a>
-                      </div>
-                  @endif
+                      @endif
+                      <form action="{{ route('favorites.toggle', $item->id_produk) }}" method="POST" class="m-0">
+                          @csrf
+                          <input type="hidden" name="id_order" value="{{ $order->id }}">
+                          <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold" style="border-radius: 8px;" title="Tambah ke Favorit">
+                              <i class="fa fa-heart mr-1"></i> Favorit
+                          </button>
+                      </form>
+                  </div>
               @endif
             </div>
             @endforeach

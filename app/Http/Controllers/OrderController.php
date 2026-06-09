@@ -124,13 +124,20 @@ class OrderController extends Controller
         $order = Order::findOrFail($id);
         $order->status = $request->status; 
 
-        // Sistem mencatat waktu setiap perubahan status
-        if ($request->status == 'diproses') {
-            $order->processed_at = now();
-        } elseif ($request->status == 'siap_diambil') {
-            $order->ready_at = now();
+        // Sistem mengelola status pesanan dan PIN Pickup
+        if ($request->status == 'siap_diambil') {
+            // Hasilkan 6-digit PIN secara acak untuk Pickup Auth
+            if (empty($order->kode_unik)) {
+                $order->kode_unik = str_pad(mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
+            }
         } elseif ($request->status == 'selesai') {
-            $order->completed_at = now();
+            // Verifikasi PIN jika ada
+            if (!empty($order->kode_unik)) {
+                if (!$request->has('pin') || $request->pin !== $order->kode_unik) {
+                    return back()->with('error', 'Kode Autentikasi Pickup (PIN) salah! Pesanan tidak dapat diselesaikan.');
+                }
+            }
+            $order->waktu_pengambilan = now();
         }
 
         $order->save();

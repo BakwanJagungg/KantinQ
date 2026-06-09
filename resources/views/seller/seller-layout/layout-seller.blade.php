@@ -79,6 +79,9 @@
         
     </script>
     
+    @stack('modals')
+    @stack('scripts')
+
     <script src="{{ asset('assets-seller/js/vanilla-utils.js') }}"></script>
     <script src="{{ asset('assets-seller/vendor/bootstrap-5.3.8.bundle.min.js') }}"></script>
     <script src="{{ asset('assets-seller/vendor/chartjs/chart.umd.js-4.5.1.min.js') }}"></script>

@@ -12,7 +12,7 @@ class ProdukController extends Controller
     // Menampilkan daftar produk
     public function index()
     {
-        $produk = produk::where('id_seller', auth('seller')->user()->id)
+        $produk = produk::with(['ratings.user'])->where('id_seller', auth('seller')->user()->id)
                         ->latest()
                         ->paginate(10);
         
@@ -33,7 +33,7 @@ class ProdukController extends Controller
         $search = $request->search;
         $sellerId = auth('seller')->user()->id;
 
-        $produk = produk::where('id_seller', $sellerId);
+        $produk = produk::with(['ratings.user'])->where('id_seller', $sellerId);
 
         if ($search) {
             $produk = $produk->where('nama_produk', 'like', "%$search%");
