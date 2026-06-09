@@ -114,12 +114,22 @@
             });
         @endif
 
-        // Logika Popup Error Login yang Jauh Lebih Akurat
+        // Popup Error Login
         @if(old('login_type') && $errors->any())
             Swal.fire({
                 icon: 'error',
-                title: 'Oops...',
+                title: 'Login Gagal!',
                 text: 'Email atau Password yang Anda masukkan salah!',
+                confirmButtonColor: '#bf0404'
+            });
+        @endif
+
+        // Popup Error Register
+        @if(old('role') && $errors->any())
+            Swal.fire({
+                icon: 'error',
+                title: 'Registrasi Gagal!',
+                text: '{{ $errors->first() }}',
                 confirmButtonColor: '#bf0404'
             });
         @endif
