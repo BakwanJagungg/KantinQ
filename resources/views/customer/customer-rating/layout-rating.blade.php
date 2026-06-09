@@ -1,322 +1,240 @@
-<!DOCTYPE html>
-<html
-    lang="en"
-    class="light-style layout-menu-fixed"
-    dir="ltr"
-    data-theme="theme-default"
-    data-assets-path="{{ asset('assets/') }}/"
-    data-template="vertical-menu-template-free"
->
-<head>
+<!doctype html>
+<html>
+  <head>
+    <!-- Basic -->
     <meta charset="utf-8" />
-
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <!-- Mobile Metas -->
     <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0, user-scalable=no,
-        minimum-scale=1.0, maximum-scale=1.0"
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
     />
-
-    <title>KantinQ Dashboard</title>
-
+    <!-- Site Metas -->
+    <meta name="keywords" content="" />
     <meta name="description" content="" />
+    <meta name="author" content="" />
+    <link rel="shortcut icon" href="{{ asset('assets-customer/images/favicon.png') }}" type="" />
 
-    <!-- Favicon -->
+    <title>KantinQ - @yield('title', 'Customer')</title>
+
+    <!-- bootstrap core css -->
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets-customer/css/bootstrap.css') }}" />
+
+    <!--owl slider stylesheet -->
     <link
-        rel="icon"
-        type="image/x-icon"
-        href="{{ asset('assets/img/favicon/favicon.ico') }}"
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css"
     />
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
+    <!-- nice select  -->
     <link
-        href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet"
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/jquery-nice-select/1.1.0/css/nice-select.min.css"
+      integrity="sha512-CruCP+TD3yXzlvvijET8wV5WxxEh5H8P4cmz0RFbKK6FlZ2sYl3AEsKlLPHbniXKSrDdFewhbmBK5skbdsASbQ=="
+      crossorigin="anonymous"
     />
+    <!-- font awesome style -->
+    <link href="{{ asset('assets-customer/css/font-awesome.min.css') }}" rel="stylesheet" />
 
-    <!-- Icons -->
-    <link rel="stylesheet" href="{{ asset('assets/vendor/fonts/boxicons.css') }}" />
-
-    <!-- Core CSS -->
+    <!-- Custom styles for this template -->
+    <link href="{{ asset('assets-customer/css/style.css') }}" rel="stylesheet" />
+    <!-- responsive style -->
+    <link href="{{ asset('assets-customer/css/responsive.css') }}" rel="stylesheet" />
     <link
-        rel="stylesheet"
-        href="{{ asset('assets/vendor/css/core.css') }}"
-        class="template-customizer-core-css"
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     />
+    
+    @yield('styles')
+  </head>
 
-    <link
-        rel="stylesheet"
-        href="{{ asset('assets/vendor/css/theme-default.css') }}"
-        class="template-customizer-theme-css"
-    />
+  <body class="{{ Request::is('/') ? '' : 'sub_page' }}">
+    <div class="hero_area">
+      <div class="bg-box">
+        <img src="{{ asset('assets-customer/images/hero-bg.jpg') }}" alt="" />
+      </div>
+      <!-- header section strats -->
+      <header class="header_section">
+        <div class="container">
+          <nav class="navbar navbar-expand-lg custom_nav-container">
+            <a class="navbar-brand" href="{{ url('/') }}">
+              <span> KantinQ </span>
+            </a>
 
-    <link rel="stylesheet" href="{{ asset('assets/css/demo.css') }}" />
+            <button
+              class="navbar-toggler"
+              type="button"
+              data-toggle="collapse"
+              data-target="#navbarSupportedContent"
+              aria-controls="navbarSupportedContent"
+              aria-expanded="false"
+              aria-label="Toggle navigation"
+            >
+              <span class=""> </span>
+            </button>
 
-    <!-- Vendors CSS -->
-    <link
-        rel="stylesheet"
-        href="{{ asset('assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}"
-    />
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+              <ul class="navbar-nav mx-auto">
+                <li class="nav-item {{ Request::is('/') ? 'active' : '' }}">
+                  <a class="nav-link" href="{{ url('/') }}">Home</a>
+                </li>
+                <li class="nav-item {{ Request::routeIs('customer.customer-menu.menu') ? 'active' : '' }}">
+                  <a class="nav-link" href="{{ route('customer.customer-menu.menu') }}">Menu</a>
+                </li>
+              </ul>
 
-    <link
-        rel="stylesheet"
-        href="{{ asset('assets/vendor/libs/apex-charts/apex-charts.css') }}"
-    />
-
-    <!-- Helpers -->
-    <script src="{{ asset('assets/vendor/js/helpers.js') }}"></script>
-
-    <!-- Config -->
-    <script src="{{ asset('assets/js/config.js') }}"></script>
-</head>
-
-<body>
-
-    <!-- Layout Wrapper -->
-    <div class="layout-wrapper layout-content-navbar">
-
-        <div class="layout-container">
-
-            <!-- Sidebar -->
-            <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-
-                <!-- Logo -->
-                <div class="app-brand demo">
-
-                    <a href="{{ route('master') }}" class="app-brand-link">
-
-                        <span class="app-brand-logo demo">
-                            <svg
-                                width="25"
-                                viewBox="0 0 25 42"
-                                version="1.1"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <path
-                                    fill="#696cff"
-                                    d="M13.79 0.35L3.39 7.44C0.56 9.69 -0.37 12.47 0.55 15.79C0.68 16.23 1.09 17.78 3.12 19.22C3.81 19.72 5.32 20.38 7.65 21.21L2.63 24.54C0.44 26.30 0.08 28.50 1.56 31.17C2.83 32.81 5.20 33.26 7.09 32.53C8.34 32.05 11.45 30.00 16.41 26.37C18.03 24.49 18.69 22.45 18.40 20.23C17.96 17.53 16.17 15.57 13.04 14.37L10.91 13.47L18.61 7.98L13.79 0.35Z"
-                                />
-                            </svg>
-                        </span>
-
-                        <span class="app-brand-text demo menu-text fw-bolder ms-2">
-                            KantinQ
-                        </span>
-
-                    </a>
-
-                    <a
-                        href="javascript:void(0);"
-                        class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none"
-                    >
-                        <i class="bx bx-chevron-left bx-sm align-middle"></i>
-                    </a>
-
+              <div class="user_option">
+                <div style="margin-right: 15px">
+                  <form method="GET" action="{{ route('customer.customer-menu.menu') }}" class="d-flex align-items-center mb-0">
+                      <input
+                        type="text"
+                        name="search"
+                        id="liveSearchInput"
+                        placeholder="Cari Menu..."
+                        value="{{ request('search') }}"
+                        style="
+                          padding: 8px 18px;
+                          border-radius: 25px;
+                          border: none;
+                          outline: none;
+                          width: 160px;
+                          font-size: 14px;
+                          color: #590202;
+                          font-weight: 500;
+                          box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+                        "
+                      />
+                      <button
+                        class="btn my-2 my-sm-0 nav_search-btn"
+                        type="submit"
+                        id="searchBtnToggle"
+                      >
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                      </button>
+                  </form>
                 </div>
 
-                <div class="menu-inner-shadow"></div>
-
-                <!-- Menu -->
-                <ul class="menu-inner py-1">
-
-                    <!-- Dashboard -->
-                    <li class="menu-item {{ Request::routeIs('master') ? 'active' : '' }}">
-                        <a href="{{ route('master') }}" class="menu-link">
-                            <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                            <div>Dashboard</div>
-                        </a>
-                    </li>
-
-
-                    <!-- Produk -->
-                    <li class="menu-header small text-uppercase">
-                        <span class="menu-header-text">Data</span>
-                    </li>
-
-                    <li class="menu-item {{ Request::is('seller-produk*') ? 'active' : '' }}">
-                        <a href="/seller-produk" class="menu-link">
-                            <i class="menu-icon tf-icons bx bx-collection"></i>
-                            <div>Data Produk</div>
-                        </a>
-                    </li>
-
-                </ul>
-                <!-- End Menu -->
-
-            </aside>
-            <!-- End Sidebar -->
-
-            <!-- Layout Page -->
-            <div class="layout-page">
-
-                <!-- Navbar -->
-                <nav
-                    class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
-                    id="layout-navbar"
-                >
-
-                    <!-- Toggle -->
-                    <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
-
-                        <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
-                            <i class="bx bx-menu bx-sm"></i>
-                        </a>
-
-                    </div>
-
-                    <!-- Navbar Right -->
-                    <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
-
-                        <ul class="navbar-nav flex-row align-items-center ms-auto">
-
-                            <!-- User Dropdown -->
-                            <li class="nav-item navbar-dropdown dropdown-user dropdown">
-
-                                <a
-                                    class="nav-link dropdown-toggle hide-arrow"
-                                    href="javascript:void(0);"
-                                    data-toggle="dropdown"
-                                >
-                                    <div class="avatar avatar-online">
-                                        <img
-                                            src="{{ asset('assets/img/avatars/1.png') }}"
-                                            alt="Avatar"
-                                            class="w-px-40 h-auto rounded-circle"
-                                        />
-                                    </div>
-                                </a>
-
-                                <ul class="dropdown-menu dropdown-menu-end">
-
-                                    <li>
-                                        <a class="dropdown-item" href="#">
-                                            <div class="d-flex">
-                                                <div class="flex-shrink-0 me-3">
-                                                    <div class="avatar avatar-online">
-                                                        <img
-                                                            src="{{ asset('assets/img/avatars/1.png') }}"
-                                                            alt="Avatar"
-                                                            class="w-px-40 h-auto rounded-circle"
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div class="flex-grow-1">
-                                                    <span class="fw-semibold d-block">
-                                                        Seller
-                                                    </span>
-
-                                                    <small class="text-muted">
-                                                        Admin
-                                                    </small>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <div class="dropdown-divider"></div>
-                                    </li>
-
-                                    <li>
-                                        <a class="dropdown-item" href="#">
-                                            <i class="bx bx-user me-2"></i>
-                                            <span class="align-middle">My Profile</span>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a class="dropdown-item" href="#">
-                                            <i class="bx bx-cog me-2"></i>
-                                            <span class="align-middle">Settings</span>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <div class="dropdown-divider"></div>
-                                    </li>
-
-                                    <li>
-                                        <a class="dropdown-item" href="#">
-                                            <i class="bx bx-power-off me-2"></i>
-                                            <span class="align-middle">Logout</span>
-                                        </a>
-                                    </li>
-
-                                </ul>
-
-                            </li>
-                            <!-- End User Dropdown -->
-
-                        </ul>
-
-                    </div>
-                    <!-- End Navbar Right -->
-
-                </nav>
-                <!-- End Navbar -->
-
-                <!-- Content Wrapper -->
-                <div class="content-wrapper">
-
-                    <!-- Content -->
-                    @yield('content')
-                    <!-- End Content -->
-
-                    <!-- Footer -->
-                    <footer class="content-footer footer bg-footer-theme">
-
-                        <div class="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
-
-                            <div class="mb-2 mb-md-0">
-                                © KantinQ -
-                                <script>
-                                    document.write(new Date().getFullYear());
-                                </script>
-                            </div>
-
-                        </div>
-
-                    </footer>
-                    <!-- End Footer -->
-
-                    <div class="content-backdrop fade"></div>
-
+                @auth
+                <div class="dropdown custom_profile_dropdown">
+                  <a
+                    href="#"
+                    class="user_link"
+                    id="profileDropdown"
+                    role="button"
+                    data-toggle="dropdown"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    style="display: flex; align-items: center;"
+                  >
+                    @php $profilNav = Auth::user()->profilCustomer; @endphp
+                    @if($profilNav && $profilNav->foto)
+                        <img src="{{ asset($profilNav->foto) }}" style="width: 25px; height: 25px; border-radius: 50%; object-fit: cover;">
+                    @else
+                        <i class="fa fa-user" aria-hidden="true"></i>
+                    @endif
+                  </a>
+                  <div class="dropdown-menu" aria-labelledby="profileDropdown">
+                    <a class="dropdown-item" href="{{ route('profil-customer.index') }}">Profil</a>
+                    <a class="dropdown-item" href="{{ route('customer.history') }}">Riwayat Order</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item text-danger" href="javascript:void(0);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
+                    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                        @csrf
+                    </form>
+                  </div>
                 </div>
-                <!-- End Content Wrapper -->
 
+                <a class="cart_link" href="{{ route('keranjang') }}">
+                  <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 456.029 456.029" style="enable-background: new 0 0 456.029 456.029" xml:space="preserve">
+                    <g><path d="M345.6,338.862c-29.184,0-53.248,23.552-53.248,53.248c0,29.184,23.552,53.248,53.248,53.248c29.184,0,53.248-23.552,53.248-53.248C398.336,362.926,374.784,338.862,345.6,338.862z"/></g>
+                    <g><path d="M439.296,84.91c-1.024,0-2.56-0.512-4.096-0.512H112.64l-5.12-34.304C104.448,27.566,84.992,10.67,61.952,10.67H20.48C9.216,10.67,0,19.886,0,31.15c0,11.264,9.216,20.48,20.48,20.48h41.472c2.56,0,4.608,2.048,5.12,4.608l31.744,216.064c4.096,27.136,27.648,47.616,55.296,47.616h212.992c26.624,0,49.664-18.944,55.296-45.056l33.28-166.4C457.728,97.71,450.56,86.958,439.296,84.91z"/></g>
+                    <g><path d="M215.04,389.55c-1.024-28.16-24.576-50.688-52.736-50.688c-29.696,1.536-52.224,26.112-51.2,55.296c1.024,28.16,24.064,50.688,52.224,50.688h1.024C193.536,443.31,216.576,418.734,215.04,389.55z"/></g>
+                  </svg>
+                </a>
+                <a href="{{ route('checkout.index') }}" class="order_online"> Checkout </a>
+                @else
+                <a href="{{ route('login') }}" class="order_online"> Login </a>
+                @endauth
+              </div>
             </div>
-            <!-- End Layout Page -->
-
+          </nav>
         </div>
-
-        <!-- Overlay -->
-        <div class="layout-overlay layout-menu-toggle"></div>
-
+      </header>
+      <!-- end header section -->
+      @yield('hero')
     </div>
-    <!-- End Layout Wrapper -->
 
-    <!-- Core JS -->
-    <script src="{{ asset('assets/vendor/libs/jquery/jquery.js') }}"></script>
+    @yield('content')
 
-    <script src="{{ asset('assets/vendor/libs/popper/popper.js') }}"></script>
+    <!-- footer section -->
+    <footer class="footer_section">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-4 footer-col">
+            <div class="footer_contact">
+              <h4>Contact Us</h4>
+              <div class="contact_link_box">
+                <a href="">
+                  <i class="fa fa-map-marker" aria-hidden="true"></i>
+                  <span> UPI Kampus Purwakarta </span>
+                </a>
+                <a href="">
+                  <i class="fa fa-phone" aria-hidden="true"></i>
+                  <span> Call +62 3816017541 </span>
+                </a>
+                <a href="">
+                  <i class="fa fa-envelope" aria-hidden="true"></i>
+                  <span> kantinq@gmail.com </span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4 footer-col">
+            <div class="footer_detail">
+              <a href="" class="footer-logo"> KantinQ </a>
+              <p>
+                Kantin digital Universitas Pendidikan Indonesia Kampus Purwakarta
+              </p>
+            </div>
+          </div>
+          <div class="col-md-4 footer-col">
+            <h4>Opening Hours</h4>
+            <p>Monday - Friday</p>
+            <p>06.00 AM - 06.00 PM</p>
+          </div>
+        </div>
+        <div class="footer-info">
+          <p>
+            &copy; <span id="displayYear"></span> All Rights Reserved By
+            Teletubies Team
+          </p>
+        </div>
+      </div>
+    </footer>
+    <!-- footer section -->
 
-    <script src="{{ asset('assets/vendor/js/bootstrap.js') }}"></script>
-
-    <script src="{{ asset('assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js') }}"></script>
-
-    <script src="{{ asset('assets/vendor/js/menu.js') }}"></script>
-
-    <!-- Vendors JS -->
-    <script src="{{ asset('assets/vendor/libs/apex-charts/apexcharts.js') }}"></script>
-
-    <!-- Main JS -->
-    <script src="{{ asset('assets/js/main.js') }}"></script>
-
-    <!-- Page JS -->
-    <script src="{{ asset('assets/js/dashboards-analytics.js') }}"></script>
-
-</body>
+    <!-- jQery -->
+    <script src="{{ asset('assets-customer/js/jquery-3.4.1.min.js') }}"></script>
+    <!-- popper js -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"
+      integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo"
+      crossorigin="anonymous"
+    ></script>
+    <!-- bootstrap js -->
+    <script src="{{ asset('assets-customer/js/bootstrap.js') }}"></script>
+    <!-- owl slider -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+    <!-- isotope js -->
+    <script src="https://unpkg.com/isotope-layout@3.0.4/dist/isotope.pkgd.min.js"></script>
+    <!-- nice select -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-nice-select/1.1.0/js/jquery.nice-select.min.js"></script>
+    <!-- custom js -->
+    <script src="{{ asset('assets-customer/js/custom.js') }}"></script>
+    <!-- Google Map -->
+    <!-- End Google Map -->
+    @yield('scripts')
+  </body>
 </html>
+
+

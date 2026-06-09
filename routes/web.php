@@ -66,7 +66,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/invoice/{id}', [OrderController::class, 'downloadInvoice'])->name('customer.invoice');
     
     Route::get('/rating/{id}', [RatingController::class, 'create'])->name('rating.create');
-    Route::post('/rating/store', [RatingController::class, 'store'])->name('ratings.store');
+    Route::post('/rating/store', [RatingController::class, 'store'])->name('rating.store');
 });
 
 // Logout Seller
