@@ -114,6 +114,10 @@
                   </form>
                 </div>
 
+                <a href="{{ url('/favorites') }}" class="cart_link" title="Favorit" style="color: white;">
+                  <i class="fa fa-heart" aria-hidden="true"></i>
+                </a>
+
                 @auth
                 <div class="dropdown custom_profile_dropdown">
                   <a
