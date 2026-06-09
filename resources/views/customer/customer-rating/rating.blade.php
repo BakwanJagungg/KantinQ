@@ -9,7 +9,7 @@
 
         <div class="card-body">
 
-            <form action="{{ route('rating.store') }}" method="POST">
+            <form action="{{ route('ratings.store') }}" method="POST">
                 @csrf
 
                 <input type="hidden" name="produk_id" value="{{ $produk->id }}">

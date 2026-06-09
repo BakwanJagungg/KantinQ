@@ -105,12 +105,12 @@
                         "
                       />
                       <button
-                        class="btn my-2 my-sm-0 nav_search-btn"
-                        type="submit"
-                        id="searchBtnToggle"
-                      >
-                        <i class="fa fa-search" aria-hidden="true"></i>
-                      </button>
+                      type="button"
+                      class="btn my-2 my-sm-0 nav_search-btn"
+                      id="resetSearchBtn"
+                    >
+                      <i class="fa fa-times" aria-hidden="true"></i>
+                    </button>
                   </form>
                 </div>
 
@@ -234,7 +234,21 @@
     <!-- Google Map -->
     <!-- End Google Map -->
     @yield('scripts')
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById("liveSearchInput");
+    const resetBtn = document.getElementById("resetSearchBtn");
+
+    if (!input || !resetBtn) return;
+
+    resetBtn.addEventListener("click", function () {
+        input.value = "";
+        input.focus();
+
+        // penting: balik ke halaman tanpa search
+        window.location.href = "{{ route('customer.customer-menu.menu') }}";
+    });
+});
+</script>
   </body>
 </html>
-
-
