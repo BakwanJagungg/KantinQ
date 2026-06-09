@@ -6,30 +6,36 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->unsignedBigInteger('id_profil_customer')->nullable();
-            $table->string('kode_pesanan')->unique()->nullable();
-            $table->string('metode_bayar')->default('online')->after('kode_pesanan');
-            $table->string('status_midtrans')->nullable()->after('metode_bayar');
-            $table->text('snap_token')->nullable()->after('status_midtrans');
-            $table->string('kode_unik', 6)->nullable()->after('snap_token');
-            $table->text('catatan')->nullable()->after('kode_unik');
-            $table->timestamp('waktu_pengambilan')->nullable()->after('catatan');
-
-            $table->foreign('id_profil_customer')
-                ->references('id')->on('profil_customers')
-                ->nullOnDelete();
+            if (!Schema::hasColumn('orders', 'id_profil_customer')) {
+                $table->unsignedBigInteger('id_profil_customer')->nullable();
+            }
+            if (!Schema::hasColumn('orders', 'kode_pesanan')) {
+                $table->string('kode_pesanan')->unique()->nullable();
+            }
+            if (!Schema::hasColumn('orders', 'metode_bayar')) {
+                $table->string('metode_bayar')->default('online')->after('kode_pesanan');
+            }
+            if (!Schema::hasColumn('orders', 'status_midtrans')) {
+                $table->string('status_midtrans')->nullable()->after('metode_bayar');
+            }
+            if (!Schema::hasColumn('orders', 'snap_token')) {
+                $table->text('snap_token')->nullable()->after('status_midtrans');
+            }
+            if (!Schema::hasColumn('orders', 'kode_unik')) {
+                $table->string('kode_unik', 6)->nullable()->after('snap_token');
+            }
+            if (!Schema::hasColumn('orders', 'catatan')) {
+                $table->text('catatan')->nullable()->after('kode_unik');
+            }
+            if (!Schema::hasColumn('orders', 'waktu_pengambilan')) {
+                $table->timestamp('waktu_pengambilan')->nullable()->after('catatan');
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('orders', function (Blueprint $table) {
