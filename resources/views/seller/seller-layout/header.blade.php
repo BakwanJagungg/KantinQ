@@ -57,7 +57,7 @@
                   </div>
                 </div>
                 <div class="account-dropdown__footer">
-                  <form id="logout-form" action="{{ route('logout') }}" method="POST">
+                  <form id="logout-form" action="{{ route('seller.logout') }}" method="POST">
                       @csrf
                       <button type="submit" style="background: none; border: none; width: 100%; text-align: left; padding: 15px 25px; cursor: pointer;">
                           <i class="fa-solid fa-power-off" style="margin-right: 10px;"></i>Logout

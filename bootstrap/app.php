@@ -19,8 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 return route('login-seller'); // Arahkan ke rute login khusus seller
             }
 
-            // Default: lempar ke rute login utama (jika ada)
-            return route('login-seller'); // Arahkan ke rute login utama (bisa disesuaikan jika ada rute login umum)
+            // Default: lempar ke rute login utama untuk customer
+            return route('login'); 
         });
     })
     ->withExceptions(function (Exceptions $exceptions) {
