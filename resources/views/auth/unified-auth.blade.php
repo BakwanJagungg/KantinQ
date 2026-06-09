@@ -115,17 +115,17 @@
         @endif
 
         // Popup Error Login
-        @if(old('login_type') && $errors->any())
+        @if(!$isRegister && $errors->any())
             Swal.fire({
                 icon: 'error',
                 title: 'Login Gagal!',
-                text: 'Email atau Password yang Anda masukkan salah!',
+                text: '{{ $errors->first() }}',
                 confirmButtonColor: '#bf0404'
             });
         @endif
 
         // Popup Error Register
-        @if(old('role') && $errors->any())
+        @if($isRegister && $errors->any())
             Swal.fire({
                 icon: 'error',
                 title: 'Registrasi Gagal!',
