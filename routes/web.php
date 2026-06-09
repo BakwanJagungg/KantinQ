@@ -66,7 +66,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/invoice/{id}', [OrderController::class, 'downloadInvoice'])->name('customer.invoice');
     
     Route::get('/rating/{id}', [RatingController::class, 'create'])->name('rating.create');
-    Route::post('/rating/store', [RatingController::class, 'store'])->name('rating.store');
+    Route::post('/rating/store', [RatingController::class, 'store'])->name('ratings.store');
 });
 
 // Logout Seller
@@ -93,7 +93,7 @@ Route::middleware('auth:seller')->controller(AkunSellerController::class)->group
     Route::post('/seller-update-produk/{id}', [ProdukController::class, 'update'])->name('produk.update');
     Route::post('/seller-simpan-produk', [ProdukController::class, 'simpan'])->name('produk.simpan');
     Route::delete('/seller-hapus-produk/{id}', [ProdukController::class, 'destroy'])->name('produk.destroy');
-    
+    Route::post('/seller/pesanan/{id}/update-status', [App\Http\Controllers\OrderController::class, 'updateStatus'])->name('seller.pesanan.update_status');
 });
 
 

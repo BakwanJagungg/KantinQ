@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -12,11 +13,13 @@ class Order extends Model
         'total_amount', 'metode_bayar', 'status',
         'status_midtrans', 'snap_token', 'kode_unik',
         'catatan', 'waktu_pengambilan',
+        'processed_at', 'ready_at', 'completed_at'
     ];
 
     public function profilCustomer()
     {
-        return $this->belongsTo(profilCustomer::class, 'user_id');
+        // Diperbaiki: foreign key di tabel orders adalah id_profil_customer
+        return $this->belongsTo(profilCustomer::class, 'id_profil_customer');
     }
 
     public function orderItems()
@@ -24,7 +27,7 @@ class Order extends Model
         return $this->hasMany(OrderItem::class, 'order_id');
     }
 
-        public function seller()
+    public function seller()
     {
         return $this->belongsTo(AkunSellerModel::class, 'id_seller');
     }
@@ -34,5 +37,3 @@ class Order extends Model
         return $this->hasMany(keranjang::class, 'id_order');
     }
 }
-
-
