@@ -1,4 +1,4 @@
-@extends('session-customer.rating-customer.layout-rating')
+@extends('customer.customer-rating.layout-rating')
 @section('content')
     <div class="container-xxl flex-grow-1 container-p-y">
 
@@ -13,10 +13,6 @@
                 @csrf
 
                 <input type="hidden" name="produk_id" value="{{ $produk->id }}">
-
-                <!-- Rating -->
-                <div class="mb-3">
-                    <label class="form-label">Rating</label>
 
                     <select name="rating" class="form-select" required>
                         <option value="">Pilih Rating</option>
