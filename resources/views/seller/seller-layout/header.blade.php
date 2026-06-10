@@ -14,11 +14,33 @@
             <i class="fa-solid fa-bars" aria-hidden="true"></i>
         </button>
         
-        <form class="form-header" role="search" onsubmit="return false">
-            <i class="fa-solid fa-magnifying-glass form-header__icon" aria-hidden="true"></i>
-            <input class="au-input au-input--xl" type="search" name="search" placeholder="Search anything…" aria-label="Search">
-            <kbd class="form-header__hint" aria-hidden="true">KQ</kbd>
-        </form>
+        <form method="GET" action="{{ route('seller.search.pesanan') }}" class="d-flex align-items-center mb-0">
+    <input
+        type="text"
+        name="search"
+        id="liveSearchInput"
+        placeholder="Cari Pesanan..."
+        value="{{ request('search') }}"
+        style="
+            padding: 8px 18px;
+            border-radius: 25px;
+            border: none;
+            outline: none;
+            width: 160px;
+            font-size: 14px;
+            color: #590202;
+            font-weight: 500;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        "
+    />
+    <button
+        type="button"
+        class="btn my-2 my-sm-0 nav_search-btn"
+        id="resetSearchBtn"
+    >
+        <i class="fa fa-times" aria-hidden="true"></i>
+    </button>
+</form>
         
         <div class="header-button">
           
@@ -71,4 +93,17 @@
       </div>
     </div>
   </div>
+  <script>
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById("liveSearchInput");
+    const resetBtn = document.getElementById("resetSearchBtn");
+    if (!input || !resetBtn) return;
+
+    resetBtn.addEventListener("click", function () {
+        input.value = "";
+        input.focus();
+        window.location.href = "/seller";  // ← pakai URL langsung
+    });
+});
+</script>
 </header>

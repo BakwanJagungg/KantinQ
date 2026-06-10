@@ -112,6 +112,50 @@ class dashboardSeller extends Controller
     }
 
     // Update Status 
+    public function searchPesanan(Request $request)
+{
+    $sellerId = Auth::guard('seller')->id();
+    $seller = AkunSellerModel::findOrFail($sellerId);
+    $isTokoBuka = $seller->is_open;
+    $search = $request->input('search');
+
+    $riwayatPesanan = Order::with('profilCustomer')
+        ->where('id_seller', $sellerId)
+        ->when($search, function ($query) use ($search) {
+            $query->whereHas('profilCustomer', function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%');
+            });
+        })
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+    $totalPendapatan = Order::where('id_seller', $sellerId)
+        ->where('status', 'selesai')
+        ->sum('total_amount');
+
+    $pesananSelesai = Order::where('id_seller', $sellerId)
+        ->where('status', 'selesai')
+        ->count();
+
+    $topMenus = DB::table('order_items')
+        ->join('produks', 'order_items.id_produk', '=', 'produks.id')
+        ->select('produks.nama_produk as name', DB::raw('SUM(order_items.quantity) as total_sold'))
+        ->where('produks.id_seller', $sellerId)
+        ->groupBy('produks.id', 'produks.nama_produk')
+        ->orderBy('total_sold', 'desc')
+        ->limit(3)
+        ->get();
+
+    $pesananBaru = Order::where('id_seller', $sellerId)->where('status', 'baru')->count();
+    $pesananDiproses = Order::where('id_seller', $sellerId)->where('status', 'diproses')->count();
+    $pesananSiap = Order::where('id_seller', $sellerId)->where('status', 'siap_diambil')->count();
+
+    return view('seller.seller-dashboard.dashboard', compact(
+        'totalPendapatan', 'pesananSelesai', 'pesananBaru',
+        'pesananDiproses', 'pesananSiap', 'isTokoBuka',
+        'topMenus', 'seller', 'riwayatPesanan', 'search'
+    ));
+}
     public function updateOrderStatus(Request $request, $id)
     {
         $order = Order::where('id_seller', Auth::guard('seller')->id())->findOrFail($id);

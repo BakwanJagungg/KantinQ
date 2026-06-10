@@ -93,12 +93,6 @@
                         value="{{ old('nomor_handphone', $profile->phone ?? '') }}">
                   </div>
 
-                  <div class="col-md-6 mb-4">
-                    <label class="form-label">Password Baru (Opsional)</label>
-                    <input type="password" class="form-control" name="password" placeholder="Biarkan kosong jika tidak diubah">
-                  </div>
-                </div>
-
                 <div class="d-flex justify-content-between mt-4">
                   <a href="{{ route('customer.customer-menu.menu') }}" class="cancel-btn d-inline-flex align-items-center">
                     <i class="fa fa-arrow-left me-2"></i> Batal

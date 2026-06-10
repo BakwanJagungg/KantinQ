@@ -54,6 +54,7 @@
                     <thead style="background-color: #f8f9fa;">
                         <tr>
                             <th>Pelanggan</th>
+                            <th>Produk</th>
                             <th>Total</th>
                             <th>Status</th>
                             <th class="text-center">Aksi</th>
@@ -63,7 +64,15 @@
                         @forelse($riwayatPesanan as $order)
                         <tr style="border-bottom: 1px solid #f2f2f2;">
                             <td class="align-middle"><strong>{{ $order->profilCustomer->name ?? 'User' }}</strong></td>
+                            <td class="align-middle">
+                                @foreach($order->orderItems as $item)
+                                    <div>{{ $item->produk->nama_produk ?? $item->nama_produk ?? '-' }} 
+                                        <span class="text-muted">x{{ $item->quantity }}</span>
+                                    </div>
+                                @endforeach
+                            </td>
                             <td class="align-middle text-danger font-weight-bold">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
+
                             
                             <td class="align-middle">
                                 @if($order->status == 'baru' || $order->status == 'lunas')

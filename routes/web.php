@@ -22,6 +22,9 @@ Route::get('/', [LandingController::class, 'index']);
 Route::get('/menu', [LandingController::class, 'menu'])->name('customer.customer-menu.menu');
 Route::get('/SearchProduk', [ProdukController::class, 'SearchProduk']);
 
+Route::get('/seller/search-pesanan', [dashboardSeller::class, 'searchPesanan'])
+    ->name('seller.search.pesanan');
+
 // =====================================================================
 // AUTH CUSTOMER & SELLER (TAMBAHKAN POST DISINI)
 // =====================================================================
