@@ -1,7 +1,6 @@
 @php
     $seller = auth('seller')->user();
     
-    // Kode otomatis mendeteksi kolom: status, status_toko, atau is_open yang ada di database kamu
     $dbStatus = $seller->status ?? $seller->status_toko ?? $seller->is_open ?? 'tutup';
     $isTokoBuka = in_array(strtolower((string)$dbStatus), ['buka', '1', 'aktif', 'open']);
 @endphp
@@ -18,7 +17,7 @@
         <form class="form-header" role="search" onsubmit="return false">
             <i class="fa-solid fa-magnifying-glass form-header__icon" aria-hidden="true"></i>
             <input class="au-input au-input--xl" type="search" name="search" placeholder="Search anything…" aria-label="Search">
-            <kbd class="form-header__hint" aria-hidden="true">⌘K</kbd>
+            <kbd class="form-header__hint" aria-hidden="true">KQ</kbd>
         </form>
         
         <div class="header-button">

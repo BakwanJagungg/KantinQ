@@ -91,29 +91,31 @@ public function sellerLogins(Request $request)
 }
 
 
-  // Update Profil
+// Update Profil
     public function updateProfil(Request $request)
     {
         $user = Auth::guard('seller')->user();
         $akun = AkunSellerModel::find($user->id);
 
+        // Validasi input form dari view index
         $request->validate([
             'nama_toko'      => 'required|string|max:255',
+            'nomor_hp'       => 'required|string|max:20', // Tambah validasi nomor HP
             'deskripsi_toko' => 'nullable|string',
             'foto_toko'      => 'nullable|image|mimes:jpeg,png,jpg|max:2048', 
         ]);
 
         $akun->nama_toko = $request->nama_toko;
+        $akun->nomor_hp = $request->nomor_hp; // Menyimpan nomor HP baru ke database
         $akun->deskripsi_toko = $request->deskripsi_toko;
         
         if ($request->hasFile('foto_toko')) {
-            
+            // Hapus foto lama jika ada
             if ($akun->foto_profil && Storage::disk('public')->exists($akun->foto_profil)) {
                 Storage::disk('public')->delete($akun->foto_profil);
             }
             
             $path = $request->file('foto_toko')->store('profil-seller', 'public');
-            
             $akun->foto_profil = $path;
         }
 
@@ -121,8 +123,7 @@ public function sellerLogins(Request $request)
 
         return redirect()->route('profil-seller.index')->with('success', 'Profil berhasil diperbarui!');
     }
-
-   // Fungsi untuk menampilkan halaman Invoice
+  
     public function invoice()
     {
         return view('seller.seller-produk.invoice');

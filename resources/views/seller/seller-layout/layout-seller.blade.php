@@ -47,12 +47,15 @@
                 cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    
-                    document.getElementById('notifAudio').play();
+                    try {
+                        document.getElementById('notifAudio').play();
+                    } catch (e) {
+                        console.log('File audio belum siap.');
+                    }
                     
                     Swal.fire(
                         'Diproses!',
-                        'Pesanan telah di-ACC dan masuk antrean.',
+                        'Pesanan telah di-ACC and masuk antrean.',
                         'success'
                     );
                 }
@@ -60,22 +63,69 @@
         }
 
         // ==========================================
-        // FITUR 2: CEK PESANAN BARU OTOMATIS + SUARA (POLLING)
+        // FITUR 2: CEK PESANAN BARU OTOMATIS (POLLING)
         // ==========================================
-    
         setInterval(function() {
-            fetch('/seller/api/cek-pesanan-baru')
-                .then(response => response.json())
+            fetch("{{ route('seller.orders.checkNew') }}")
+                .then(response => {
+                    if (!response.ok) throw new Error('Route tidak ditemukan');
+                    return response.json();
+                })
                 .then(data => {
                     if(data.ada_pesanan_baru) {
-                        document.getElementById('notifAudio').play();
+                        try {
+                            document.getElementById('notifAudio').play();
+                        } catch (e) {
+                            console.log('Gagal memutar audio notifikasi.');
+                        }
+                        
                         const Toast = Swal.mixin({
                             toast: true, position: 'top-end', showConfirmButton: false, timer: 4000
                         });
                         Toast.fire({ icon: 'info', title: 'Ada pesanan masuk baru!' });
                     }
+                })
+                .catch(error => {
+                    console.log('Polling normal: ', error.message);
                 });
         }, 10000); 
+
+        // ==========================================
+        // FITUR 3: SNIPER OTOMATIS PENGHANCUR IKON PALET THEME
+        // ==========================================
+        function hancurkanIkonThemeBandel() {
+            // Taktik A: Cari berdasarkan nama-nama class/id customizer bawaan template umum
+            const selectors Umum = [
+                '.theme-config', '.color-switcher', '.customizer', '#customizer', 
+                '.style-customizer', '.theme-setting', '.btn-theme', '.setting-btn'
+            ];
+            selectorsUmum.forEach(s => {
+                const el = document.querySelector(s);
+                if (el) el.remove();
+            });
+
+            // Taktik B: Cari tombol melayang yang menampung ikon palet/kuas fontawesome
+            const ikonBandel = document.querySelectorAll('.fa-palette, .fa-paint-brush, .fa-brush, .fa-paint-roller');
+            ikonBandel.forEach(icon => {
+                let pembungkus = icon.parentElement;
+                // Lacak ke atas sampai 5 tingkat untuk menemukan div pembungkus yang melayang (fixed position)
+                for (let i = 0; i < 5; i++) {
+                    if (pembungkus) {
+                        const style = window.getComputedStyle(pembungkus);
+                        if (style.position === 'fixed' || style.position === 'absolute' || pembungkus.className.includes('theme')) {
+                            pembungkus.remove(); // Hapus total dari halaman
+                            break;
+                        }
+                        pembungkus = pembungkus.parentElement;
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', hancurkanIkonThemeBandel);
+        setTimeout(hancurkanIkonThemeBandel, 500);
+        setTimeout(hancurkanIkonThemeBandel, 1500);
+        setTimeout(hancurkanIkonThemeBandel, 3000);
         
     </script>
     

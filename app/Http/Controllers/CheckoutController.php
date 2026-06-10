@@ -287,6 +287,7 @@ class CheckoutController extends Controller
             return view('customer.customer-checkout.checkout-sukses', compact('pesanan'));
         }
 
-        return view('customer.customer-checkout.checkout-menunggu', compact('pesanan'));
+      return redirect()->route('checkout.menunggu', ['order_id' => $pesanan->kode_pesanan]);
     }
+    
 }

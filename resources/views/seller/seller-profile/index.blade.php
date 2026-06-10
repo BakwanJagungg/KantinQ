@@ -13,12 +13,13 @@
         @endif
         
         @if($errors->any())
-            <div class="alert alert-danger">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
                 <ul class="mb-0">
                     @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
+                        <li><i class="fa-solid fa-triangle-exclamation me-2"></i>{{ $error }}</li>
                     @endforeach
                 </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
     </div>
@@ -28,19 +29,20 @@
     <div class="col-lg-4 m-b-30">
         <section class="card text-center py-4 shadow-sm" style="border: none; border-radius: 8px;">
             <div class="profile-avatar m-b-20 d-flex justify-content-center">
-                @if($seller->foto_toko)
-                    <img src="{{ asset($seller->foto_toko) }}" alt="Avatar Toko" style="width: 140px; height: 140px; object-fit: cover; border-radius: 50%; border: 4px solid #DC3545; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                @if($seller->foto_profil)
+                    <img src="{{ asset('storage/' . $seller->foto_profil) }}" alt="Avatar Toko" style="width: 140px; height: 140px; object-fit: cover; border-radius: 50%; border: 4px solid #DC3545; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
                 @else
                     <div class="bg-secondary text-white d-flex align-items-center justify-content-center mx-auto" style="width: 140px; height: 140px; border-radius: 50%; font-size: 50px; border: 4px solid #DC3545; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
                         <i class="fa-solid fa-shop"></i>
                     </div>
                 @endif
             </div>
-            <h4 class="m-b-5"><strong>{{ $seller->nama_toko }}</strong></h4>
-            <p class="text-muted small m-b-15">{{ $seller->email }}</p>
+            <h4 class="m-b-5"><strong>{{ $seller->nama_toko ?? 'Nama Toko Belum Diatur' }}</strong></h4>
+            <p class="text-muted small m-b-10">{{ $seller->email }}</p>
+            <p class="text-muted small m-b-15"><i class="fa-solid fa-whatsapp me-1 text-success"></i> {{ $seller->nomor_hp ?? '-' }}</p>
             
             @php
-                $dbStatus = $seller->status ?? $seller->status_toko ?? $seller->is_open ?? 'tutup';
+                $dbStatus = $seller->is_open ?? 0;
                 $isBuka = in_array(strtolower((string)$dbStatus), ['buka', '1', 'aktif', 'open']);
             @endphp
             <span class="badge {{ $isBuka ? 'bg-success' : 'bg-danger' }} text-white px-3 py-2" style="border-radius: 20px; font-size: 14px;">
@@ -62,7 +64,7 @@
 
                     <div class="mb-4">
                         <label for="nama_toko" class="form-label" style="font-weight: 500;">Nama Toko</label>
-                        <input type="text" id="nama_toko" name="nama_toko" value="{{ $seller->nama_toko }}" class="form-control" style="border-radius: 6px; padding: 10px 15px;" required>
+                        <input type="text" id="nama_toko" name="nama_toko" value="{{ old('nama_toko', $seller->nama_toko) }}" class="form-control" style="border-radius: 6px; padding: 10px 15px;" required>
                     </div>
 
                     <div class="mb-4">
@@ -72,9 +74,19 @@
                     </div>
 
                     <div class="mb-4">
+                        <label for="nomor_hp" class="form-label" style="font-weight: 500;">Nomor WhatsApp / HP Toko</label>
+                        <input type="text" id="nomor_hp" name="nomor_hp" value="{{ old('nomor_hp', $seller->nomor_hp) }}" class="form-control" style="border-radius: 6px; padding: 10px 15px;" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="deskripsi_toko" class="form-label" style="font-weight: 500;">Deskripsi Toko</label>
+                        <textarea id="deskripsi_toko" name="deskripsi_toko" class="form-control" rows="3" style="border-radius: 6px; padding: 10px 15px;">{{ old('deskripsi_toko', $seller->deskripsi_toko) }}</textarea>
+                    </div>
+
+                    <div class="mb-4">
                         <label for="foto_toko" class="form-label" style="font-weight: 500;">Ganti Foto Toko</label>
                         <input type="file" id="foto_toko" name="foto_toko" class="form-control" style="border-radius: 6px;">
-                        <small class="form-text text-muted mt-1">Format: JPG, JPEG, PNG. Maksimal 2MB. Biarkan kosong jika tidak ingin mengubah foto.</small>
+                        <small class="form-text text-muted mt-1">Format: JPG, JPEG, PNG. Maksimal 2MB. Biarkan kosong jika tidak mengubah foto.</small>
                     </div>
 
                     <div class="d-flex justify-content-end mt-5">

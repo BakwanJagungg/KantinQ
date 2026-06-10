@@ -38,9 +38,18 @@ class AkunSellerModel extends Authenticatable
         'remember_token',
     ];
 
-    public function produks() // Relasi dengan model Produk satu toko punya banyak produk
+    public function produks() 
     {
         return $this->hasMany(Produk::class, 'id_seller');
     }
+    protected static function booted()
+{
+    static::updating(function ($seller) {
+        if (isset($seller->status_toko)) {
+            $seller->is_open = ($seller->status_toko == 'buka' || $seller->status_toko == '1') ? 1 : 0;
+            unset($seller->status_toko);
+        }
+    });
+}
 }
 

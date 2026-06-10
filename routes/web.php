@@ -96,5 +96,8 @@ Route::middleware('auth:seller')->controller(AkunSellerController::class)->group
     Route::post('/seller/pesanan/{id}/update-status', [App\Http\Controllers\OrderController::class, 'updateStatus'])->name('seller.pesanan.update_status');
 });
 
+Route::get('/checkout/sukses', [CheckoutController::class, 'sukses'])->name('checkout.sukses');
+Route::get('/checkout/menunggu', [CheckoutController::class, 'menunggu'])->name('checkout.menunggu');
+Route::get('/checkout/gagal', [CheckoutController::class, 'gagal'])->name('checkout.gagal');
 
 Route::post('/midtrans/callback', [CheckoutController::class, 'callback']);

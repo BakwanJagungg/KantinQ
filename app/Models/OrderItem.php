@@ -14,7 +14,9 @@ class OrderItem extends Model
         'id_produk', 
         'id_profil_customer', 
         'quantity', 
-        'price'     
+        'price',
+        'id_seller', 
+        'subtotal'
     ];
 
     public function order() 
