@@ -27,13 +27,13 @@ Route::get('/SearchProduk', [ProdukController::class, 'SearchProduk']);
 // =====================================================================
 Route::middleware('guest')->group(function () {
     Route::get('/login', function() { return view('auth.unified-auth'); })->name('login');
-    Route::post('/login', [CustomerAuthController::class, 'login']); // TAMBAHAN
+    Route::post('/login', [CustomerAuthController::class, 'login']); 
     
     Route::get('/register', function() { return view('auth.unified-auth'); })->name('register');
-    Route::post('/register', [RegisterController::class, 'processRegistration']); // TAMBAHAN
+    Route::post('/register', [RegisterController::class, 'processRegistration']); 
     
     Route::get('/seller-login', function() { return view('auth.unified-auth'); })->name('login-seller');
-    Route::post('/seller-login', [AkunSellerController::class, 'sellerLogins']); // TAMBAHAN
+    Route::post('/seller-login', [AkunSellerController::class, 'sellerLogins']); 
 });
 
 Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout')->middleware('auth');
@@ -77,6 +77,10 @@ Route::post('/seller-logout', [AkunSellerController::class, 'sellerLogout'])->na
 // =====================================================================
 Route::middleware('auth:seller')->controller(AkunSellerController::class)->group(function () {
     Route::get('/seller', [dashboardSeller::class, 'index'])->name('master');
+    
+    // rute cetak PDF khusus dashboard agar sesuai dengan view dashboard kamu
+    Route::get('/seller/dashboard/unduh-pdf', [dashboardSeller::class, 'unduhLaporanPDF'])->name('seller.seller-dashboard.cetak-pdf');
+
     Route::post('/dashboard-seller/toggle-status', [dashboardSeller::class, 'toggleStatus'])->name('seller.toggle-status');
     Route::post('/seller/toggle-status', [App\Http\Controllers\AkunSellerController::class, 'toggleStatus'])->name('seller.toggle-status');
     Route::get('/seller/orders/data', [dashboardSeller::class, 'getOrderData'])->name('seller.orders.data');
@@ -94,6 +98,9 @@ Route::middleware('auth:seller')->controller(AkunSellerController::class)->group
     Route::post('/seller-simpan-produk', [ProdukController::class, 'simpan'])->name('produk.simpan');
     Route::delete('/seller-hapus-produk/{id}', [ProdukController::class, 'destroy'])->name('produk.destroy');
     Route::post('/seller/pesanan/{id}/update-status', [App\Http\Controllers\OrderController::class, 'updateStatus'])->name('seller.pesanan.update_status');
+    Route::get('/seller/laporan', [AkunSellerController::class, 'laporanPenjualan'])->name('seller.laporan');
+    Route::get('/seller/laporan/pdf', [AkunSellerController::class, 'unduhPDF'])->name('seller.laporan.pdf');
+    Route::post('/seller/invoice/{id}/kirim', [AkunSellerController::class, 'kirimInvoice'])->name('seller.invoice.kirim');
 });
 
 Route::get('/checkout/sukses', [CheckoutController::class, 'sukses'])->name('checkout.sukses');

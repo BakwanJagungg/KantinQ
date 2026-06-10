@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
             AkunSellerSeeder::class,
             ProdukSeeder::class,
             DataSeeder::class,
-        ]);
+            DummyOrderSeeder::class, 
+    ]);
+        
     }
 }
