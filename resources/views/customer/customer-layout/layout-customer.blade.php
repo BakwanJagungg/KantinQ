@@ -51,7 +51,7 @@
   <body class="{{ Request::is('/') ? '' : 'sub_page' }}">
     <div class="hero_area">
       <div class="bg-box">
-        <img src="{{ asset('assets-customer/images/hero-bg.jpg') }}" alt="" />
+        <img src="{{ asset('assets-landing/img/tampilanlanding.jpeg') }}" alt="" />
       </div>
       <!-- header section strats -->
       <header class="header_section">
