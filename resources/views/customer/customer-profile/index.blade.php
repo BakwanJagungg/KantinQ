@@ -15,7 +15,8 @@
     .form-label { font-weight: 600; color: #444; margin-bottom: 10px; }
     .save-btn { background: #ffc107; border: none; color: #590202; padding: 14px 30px; border-radius: 12px; font-weight: 700; transition: 0.3s; }
     .save-btn:hover { background: #e9b200; transform: translateY(-2px); }
-    .cancel-btn { background: #dc3545; border: none; color: white; padding: 14px 30px; border-radius: 12px; font-weight: 700; text-decoration: none; }
+    .cancel-btn { background: #dc3545; border: none; color: white; padding: 14px 30px; border-radius: 12px; font-weight: 700; text-decoration: none; transition: 0.3s; }
+    .cancel-btn:hover { background: #c82333; transform: translateY(-2px); color: white; }
     .small-text { font-size: 13px; color: #777; }
 </style>
 @endsection
@@ -93,13 +94,14 @@
                         value="{{ old('nomor_handphone', $profile->phone ?? '') }}">
                   </div>
 
-                <div class="d-flex justify-content-between mt-4">
-                  <a href="{{ route('customer.customer-menu.menu') }}" class="cancel-btn d-inline-flex align-items-center">
-                    <i class="fa fa-arrow-left me-2"></i> Batal
-                  </a>
-                  <button type="submit" class="save-btn">
-                    <i class="fa fa-save me-2"></i> Simpan Perubahan
-                  </button>
+                  <div class="col-12 mt-3 d-flex justify-content-end">
+                    <a href="{{ route('customer.customer-menu.menu') }}" class="cancel-btn d-inline-flex align-items-center" style="margin-right: 15px;">
+                        Batal
+                    </a>
+                    <button type="submit" class="save-btn d-inline-flex align-items-center">
+                        <i class="fa-solid fa-floppy-disk me-2"></i> Simpan Perubahan
+                    </button>
+                  </div>
                 </div>
               </form>
 

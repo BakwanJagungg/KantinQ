@@ -23,7 +23,7 @@ class ProdukController extends Controller
     // Menampilkan form tambah produk
     public function create()
     {
-        $kategori = kategori::all();
+        $kategori = kategori::all()->unique('nama_kategori');
         return view('seller.seller-produk.seller-form-new-produk', compact('kategori'));
     }
 
@@ -39,7 +39,7 @@ class ProdukController extends Controller
             $produk = $produk->where('nama_produk', 'like', "%$search%");
         }
 
-        $produk = $produk->get();
+        $produk = $produk->paginate(10)->appends(request()->query());
 
         return view('seller.seller-produk.produk', compact('produk'));
     }
@@ -86,7 +86,7 @@ class ProdukController extends Controller
     public function edit($id)
     {
         $produk = produk::findOrFail($id);
-        $kategori = kategori::all();
+        $kategori = kategori::all()->unique('nama_kategori');
         return view('seller.seller-produk.seller-edit-produk', compact('produk', 'kategori'));
     }
 

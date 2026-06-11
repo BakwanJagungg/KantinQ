@@ -97,7 +97,7 @@ Route::middleware('auth:seller')->controller(AkunSellerController::class)->group
     Route::get('/seller-edit-produk/{id}', [ProdukController::class, 'edit'])->name('produk.edit');
     Route::get('/seller/dashboard', [App\Http\Controllers\AkunSellerController::class, 'sellerMain'])->name('master');
     Route::get('/seller/invoice', [App\Http\Controllers\AkunSellerController::class, 'invoice'])->name('seller.invoice');
-    Route::post('/seller-update-produk/{id}', [ProdukController::class, 'update'])->name('produk.update');
+    Route::put('/seller-update-produk/{id}', [ProdukController::class, 'update'])->name('produk.update');
     Route::post('/seller-simpan-produk', [ProdukController::class, 'simpan'])->name('produk.simpan');
     Route::delete('/seller-hapus-produk/{id}', [ProdukController::class, 'destroy'])->name('produk.destroy');
     Route::post('/seller/pesanan/{id}/update-status', [App\Http\Controllers\OrderController::class, 'updateStatus'])->name('seller.pesanan.update_status');

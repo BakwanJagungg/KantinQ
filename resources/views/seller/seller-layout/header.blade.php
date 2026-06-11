@@ -19,7 +19,7 @@
         type="text"
         name="search"
         id="liveSearchInput"
-        placeholder="Cari Pesanan..."
+        placeholder="Cari Nama Pembeli"
         value="{{ request('search') }}"
         style="
             padding: 8px 18px;

@@ -64,6 +64,16 @@ class dashboardSeller extends Controller
             ->limit(3)
             ->get();
 
+        // Ambil Top 3 Menu Favorit (Hitung dari tabel favorites)
+        $topFavoriteMenus = DB::table('favorites')
+            ->join('produks', 'favorites.id_produk', '=', 'produks.id')
+            ->select('produks.nama_produk as name', DB::raw('COUNT(favorites.id) as total_favorites'))
+            ->where('produks.id_seller', $sellerId)
+            ->groupBy('produks.id', 'produks.nama_produk')
+            ->orderBy('total_favorites', 'desc')
+            ->limit(3)
+            ->get();
+
         // Hitung pesanan berdasarkan status statis
         $pesananBaru = Order::where('id_seller', $sellerId)->where('status', 'baru')->count();
         $pesananDiproses = Order::where('id_seller', $sellerId)->where('status', 'diproses')->count();
@@ -72,7 +82,7 @@ class dashboardSeller extends Controller
         return view('seller.seller-dashboard.dashboard', compact(
             'totalPendapatan', 'pesananSelesai', 'pendapatanBulanIni', 'pesananBulanIni', 
             'pesananBaru', 'pesananDiproses', 'pesananSiap', 'isTokoBuka',
-            'topMenus', 'seller', 'riwayatPesanan'
+            'topMenus', 'topFavoriteMenus', 'seller', 'riwayatPesanan'
         ));
     }
 
@@ -148,6 +158,18 @@ class dashboardSeller extends Controller
         ->where('status', 'selesai')
         ->count();
 
+    $pendapatanBulanIni = Order::where('id_seller', $sellerId)
+        ->where('status', 'selesai')
+        ->whereMonth('created_at', date('m'))
+        ->whereYear('created_at', date('Y'))
+        ->sum('total_amount');
+
+    $pesananBulanIni = Order::where('id_seller', $sellerId)
+        ->where('status', 'selesai')
+        ->whereMonth('created_at', date('m'))
+        ->whereYear('created_at', date('Y'))
+        ->count();
+
     $topMenus = DB::table('order_items')
         ->join('produks', 'order_items.id_produk', '=', 'produks.id')
         ->select('produks.nama_produk as name', DB::raw('SUM(order_items.quantity) as total_sold'))
@@ -157,14 +179,23 @@ class dashboardSeller extends Controller
         ->limit(3)
         ->get();
 
+    $topFavoriteMenus = DB::table('favorites')
+        ->join('produks', 'favorites.id_produk', '=', 'produks.id')
+        ->select('produks.nama_produk as name', DB::raw('COUNT(favorites.id) as total_favorites'))
+        ->where('produks.id_seller', $sellerId)
+        ->groupBy('produks.id', 'produks.nama_produk')
+        ->orderBy('total_favorites', 'desc')
+        ->limit(3)
+        ->get();
+
     $pesananBaru = Order::where('id_seller', $sellerId)->where('status', 'baru')->count();
     $pesananDiproses = Order::where('id_seller', $sellerId)->where('status', 'diproses')->count();
     $pesananSiap = Order::where('id_seller', $sellerId)->where('status', 'siap_diambil')->count();
 
     return view('seller.seller-dashboard.dashboard', compact(
-        'totalPendapatan', 'pesananSelesai', 'pesananBaru',
+        'totalPendapatan', 'pesananSelesai', 'pendapatanBulanIni', 'pesananBulanIni', 'pesananBaru',
         'pesananDiproses', 'pesananSiap', 'isTokoBuka',
-        'topMenus', 'seller', 'riwayatPesanan', 'search'
+        'topMenus', 'topFavoriteMenus', 'seller', 'riwayatPesanan', 'search'
     ));
 }
     public function updateOrderStatus(Request $request, $id)

@@ -1,6 +1,54 @@
 @extends('customer.customer-layout.layout-customer')
 @section('title', 'Menu')
 
+@section('styles')
+<style>
+    .pagination {
+        gap: 5px;
+    }
+    .pagination .page-link {
+        color: #222831;
+        border: none;
+        background-color: #f1f2f6;
+        border-radius: 50% !important;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    .pagination .page-item.active .page-link {
+        background-color: #ffbe33;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(255, 190, 51, 0.4);
+    }
+    .pagination .page-link:hover:not(.disabled) {
+        background-color: #ffbe33;
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+    .pagination .page-item.disabled .page-link {
+        color: #a0a0a0;
+        background-color: #f8f9fa;
+    }
+    /* Menyelaraskan teks 'Showing x to y' */
+    nav .d-sm-flex {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 12px;
+    }
+    nav p.text-muted {
+        margin-bottom: 0;
+        margin-right: 0;
+        font-weight: 500;
+        color: #6c757d !important;
+    }
+</style>
+@endsection
+
 @section('content')
 
 {{-- Flash Messages --}}
@@ -163,6 +211,10 @@
                     <p class="text-muted">Yah, belum ada menu yang tersedia di kategori ini.</p>
                 </div>
             @endforelse
+        </div>
+
+        <div class="d-flex justify-content-center mt-5 mb-4">
+            {{ $products->links('pagination::bootstrap-5') }}
         </div>
       </div>
     </div>

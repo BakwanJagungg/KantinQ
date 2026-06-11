@@ -1,6 +1,57 @@
 @extends('seller.seller-layout.layout-seller')
 
 @section('content')
+
+<style>
+    .pagination {
+        gap: 6px;
+    }
+    .pagination .page-link {
+        color: #495057;
+        border: 1px solid #e5e5e5;
+        background-color: #ffffff;
+        border-radius: 8px !important;
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        transition: all 0.2s ease-in-out;
+    }
+    .pagination .page-item.active .page-link {
+        background-color: #007bff;
+        border-color: #007bff;
+        color: #ffffff;
+        box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+    }
+    .pagination .page-link:hover:not(.disabled) {
+        background-color: #f1f5f9;
+        color: #007bff;
+        border-color: #007bff;
+        transform: translateY(-2px);
+    }
+    .pagination .page-item.disabled .page-link {
+        color: #adb5bd;
+        background-color: #f8f9fa;
+        border-color: #e5e5e5;
+    }
+    
+    /* Menyelaraskan teks 'Showing x to y' */
+    nav .d-sm-flex {
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
+        gap: 10px;
+    }
+    nav p.text-muted {
+        margin-bottom: 0;
+        font-size: 14px;
+        font-weight: 500;
+        color: #6c757d !important;
+    }
+</style>
+
 <div class="row">
     <div class="col-md-12">
         <div class="d-flex justify-content-between align-items-center m-b-30">
@@ -81,7 +132,30 @@
         </div>
 
         <div class="m-t-30 d-flex justify-content-end">
-            {{ $produk->links('pagination::bootstrap-5') }}
+            @if($produk->hasPages())
+                {{ $produk->links('pagination::bootstrap-5') }}
+            @elseif($produk->total() > 0)
+                <nav class="d-flex justify-items-center justify-content-between">
+                    <div class="d-none flex-sm-fill d-sm-flex align-items-sm-center justify-content-sm-between">
+                        <div>
+                            <p class="small text-muted">
+                                Showing {!! $produk->firstItem() !!} to {!! $produk->lastItem() !!} of {!! $produk->total() !!} results
+                            </p>
+                        </div>
+                        <div>
+                            <ul class="pagination">
+                                <li class="page-item disabled" aria-disabled="true">
+                                    <span class="page-link" aria-hidden="true">&lsaquo;</span>
+                                </li>
+                                <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
+                                <li class="page-item disabled" aria-disabled="true">
+                                    <span class="page-link" aria-hidden="true">&rsaquo;</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            @endif
         </div>
     </div>
 </div>

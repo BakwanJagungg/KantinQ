@@ -26,6 +26,7 @@ class CheckoutController extends Controller
         // PENGAMAN LOKAL: Mencegah cURL error 60/SSL di localhost XAMPP Windows
         Config::$curlOptions = [
             \CURLOPT_SSL_VERIFYPEER => false,
+            \CURLOPT_HTTPHEADER => [],
         ];
     }
 

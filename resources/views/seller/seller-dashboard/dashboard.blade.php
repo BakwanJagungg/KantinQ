@@ -69,6 +69,46 @@
     </div>
 </div>
 
+<h4 class="m-b-15" style="font-weight: 600; color: #333; font-size: 16px; margin-top: 25px;">Top 3 Menu</h4>
+<div class="row row-tight">
+    <!-- Top 3 Terlaris -->
+    <div class="col-sm-6 col-lg-6">
+        <section class="m-card shadow-sm" style="border-radius: 8px;">
+            <header class="m-card__header d-flex justify-content-between align-items-center" style="padding-bottom: 10px; border-bottom: 1px solid #f2f2f2; margin-bottom: 15px;">
+                <h2 class="m-card__title" style="font-size: 15px;"><i class="fa-solid fa-fire text-danger me-2"></i> Paling Banyak Dipesan</h2>
+            </header>
+            <ul class="list-group list-group-flush">
+                @forelse($topMenus as $index => $menu)
+                    <li class="list-group-item d-flex justify-content-between align-items-center" style="border: none; padding: 10px 0;">
+                        <span><strong style="color: #495057;">#{{ $index + 1 }}</strong> {{ $menu->name }}</span>
+                        <span class="badge bg-danger rounded-pill">{{ $menu->total_sold }} Terjual</span>
+                    </li>
+                @empty
+                    <li class="list-group-item text-muted text-center" style="border: none;">Belum ada data penjualan.</li>
+                @endforelse
+            </ul>
+        </section>
+    </div>
+    <!-- Top 3 Favorit -->
+    <div class="col-sm-6 col-lg-6">
+        <section class="m-card shadow-sm" style="border-radius: 8px;">
+            <header class="m-card__header d-flex justify-content-between align-items-center" style="padding-bottom: 10px; border-bottom: 1px solid #f2f2f2; margin-bottom: 15px;">
+                <h2 class="m-card__title" style="font-size: 15px;"><i class="fa-solid fa-heart text-danger me-2"></i> Menu Favorit Pelanggan</h2>
+            </header>
+            <ul class="list-group list-group-flush">
+                @forelse($topFavoriteMenus as $index => $fav)
+                    <li class="list-group-item d-flex justify-content-between align-items-center" style="border: none; padding: 10px 0;">
+                        <span><strong style="color: #495057;">#{{ $index + 1 }}</strong> {{ $fav->name }}</span>
+                        <span class="badge bg-danger rounded-pill"><i class="fa-solid fa-heart"></i> {{ $fav->total_favorites }} Favorit</span>
+                    </li>
+                @empty
+                    <li class="list-group-item text-muted text-center" style="border: none;">Belum ada data favorit.</li>
+                @endforelse
+            </ul>
+        </section>
+    </div>
+</div>
+
 <div class="row row-tight" style="margin-top: 25px;">
     <div class="col-md-12">
         <section class="m-card shadow-sm" style="border-radius: 8px;">

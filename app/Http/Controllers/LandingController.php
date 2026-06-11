@@ -39,7 +39,8 @@ class LandingController extends Controller
         // Ambil data produk
         $products = $query->withAvg('ratings', 'rating')
             ->latest()
-            ->get();
+            ->paginate(12)
+            ->appends(request()->query());
 
         // Ambil semua kategori untuk dropdown (hilangkan duplikat nama_kategori)
         $categories = Kategori::all()->unique('nama_kategori');
