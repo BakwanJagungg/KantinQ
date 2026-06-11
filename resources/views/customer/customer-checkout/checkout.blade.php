@@ -136,12 +136,39 @@
 @endsection
 
 @section('scripts')
+{{-- 1. MEMANGGIL LIBRARY JAVASCRIPT MIDTRANS SNAP (SANDBOX MODE) --}}
+<script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ env('MIDTRANS_CLIENT_KEY') }}"></script>
 <script>
+    // Script bawaan kamu untuk handle submit form catatan & tombol loading
     document.getElementById('form-checkout').addEventListener('submit', function (e) {
         document.getElementById('catatanHidden').value = document.getElementById('catatanInput').value;
         const btn = document.getElementById('btnBayar');
         btn.disabled = true;
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
+    });
+
+    // 2. TRIGGER POP-UP MIDTRANS DI HALAMAN INI JIKA TOKEN BERHASIL DIDAPATKAN
+    document.addEventListener("DOMContentLoaded", function() {
+        @if(session('snap_token'))
+            snap.pay('{{ session('snap_token') }}', {
+                onSuccess: function(result) {
+                    /* Redirect ke halaman sukses bawaan kodinganmu */
+                    window.location.href = "{{ route('checkout.sukses') }}?order_id={{ session('kode_order') }}";
+                },
+                onPending: function(result) {
+                    /* Redirect ke halaman menunggu bawaan kodinganmu */
+                    window.location.href = "{{ route('checkout.menunggu') }}?order_id={{ session('kode_order') }}";
+                },
+                onError: function(result) {
+                    alert("Pembayaran gagal, silakan coba lagi.");
+                    location.reload();
+                },
+                onClose: function() {
+                    alert('Kamu menutup halaman pembayaran sebelum transaksi selesai.');
+                    location.reload();
+                }
+            });
+        @endif
     });
 </script>
 @endsection

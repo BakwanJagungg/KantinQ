@@ -8,6 +8,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Order;
+use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Mail\OrderSuccessMail;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 class AkunSellerController extends Controller
 {
@@ -124,8 +130,84 @@ public function sellerLogins(Request $request)
         return redirect()->route('profil-seller.index')->with('success', 'Profil berhasil diperbarui!');
     }
   
-    public function invoice()
-    {
-        return view('seller.seller-produk.invoice');
+   public function invoice()
+{
+    $sellerId = Auth::guard('seller')->id();
+
+    // Mengambil data pesanan lunas/selesai milik seller ini, sekaligus menarik data email customernya
+    $invoices = Order::with(['profilCustomer.user'])
+                    ->where('id_seller', $sellerId)
+                    ->whereIn('status', ['lunas', 'selesai'])
+                    ->orderBy('created_at', 'desc')
+                    ->get();
+
+    // Sesuaikan dengan nama foldermu (bisa 'seller.invoice.index' atau 'seller.seller-invoice.index')
+    return view('seller.seller-produk.invoice', compact('invoices'));
+}
+
+/**
+ * FUNGSI EKSEKUSI TOMBOL KIRIM INVOICE PER PELANGGAN
+ */
+public function kirimInvoice($id)
+{
+    // Cari data pesanan beserta item belanjaan dan email akun user pembeli
+    $order = Order::with(['profilCustomer.user', 'orderItems.produk'])->findOrFail($id);
+
+    // Validasi pencegahan jika email pembeli kosong atau tidak terdaftar
+    if (!$order->profilCustomer || !$order->profilCustomer->user || !$order->profilCustomer->user->email) {
+        return back()->with('error', 'Gagal mengirim! Alamat email pelanggan tidak ditemukan.');
     }
+
+    try {
+        $emailTujuan = $order->profilCustomer->user->email;
+        
+        // Menembak mailable Laravel otomatis menggunakan template email sukses yang kamu punya
+        Mail::to($emailTujuan)->send(new OrderSuccessMail($order));
+
+        return back()->with('success', 'Invoice #' . $order->kode_pesanan . ' berhasil dikirim ke email (' . $emailTujuan . ')!');
+    } catch (\Exception $e) {
+        Log::error('Gagal kirim invoice: ' . $e->getMessage());
+        return back()->with('error', 'Terjadi gangguan sistem pengiriman: ' . $e->getMessage());
+    }
+}
+public function laporanPenjualan()
+{
+    $seller = Auth::guard('seller')->user();
+
+    // 1. Ambil data rekapan bulanan (Agregasi Database)
+    $rekapanBulanan = Order::select(
+            DB::raw('MONTH(created_at) as bulan'),
+            DB::raw('COUNT(id) as total_pesanan'),
+            DB::raw('SUM(total_amount) as total_pendapatan')
+        )
+        ->where('id_seller', $seller->id)
+        ->where('status', 'lunas')
+        ->whereYear('created_at', date('Y'))
+        ->groupBy(DB::raw('MONTH(created_at)'))
+        ->get();
+
+    // 2. Ambil semua list transaksi lunas untuk kebutuhan preview tabel & export
+    $semuaTransaksi = Order::with('profilCustomer')
+                        ->where('id_seller', $seller->id)
+                        ->where('status', 'lunas')
+                        ->orderBy('created_at', 'desc')
+                        ->get();
+
+    return view('seller.laporan.index', compact('rekapanBulanan', 'semuaTransaksi', 'seller'));
+}
+
+/**
+ * Fitur Download PDF
+ */
+public function unduhPDF()
+{
+    $seller = Auth::guard('seller')->user();
+    $transaksi = Order::with('profilCustomer')->where('id_seller', $seller->id)->where('status', 'lunas')->get();
+
+    // Mengarahkan ke file blade cetak khusus PDF
+    $pdf = Pdf::loadView('seller.laporan.cetak-pdf', compact('transaksi', 'seller'));
+    
+    return $pdf->download('Laporan-Penjualan-KantinQ.pdf');
+}
+
 }

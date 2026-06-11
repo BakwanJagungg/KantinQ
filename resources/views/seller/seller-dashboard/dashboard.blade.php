@@ -1,11 +1,14 @@
 @extends('seller.seller-layout.layout-seller')
 
 @section('content')
-<div class="page-header">
+<div class="page-header d-flex justify-content-between align-items-center">
     <div>
         <h1>Dashboard</h1>
         <p class="subtitle">Halo, {{ $seller->nama_toko ?? $seller->username }}! Status Toko: {{ $isTokoBuka ? 'BUKA' : 'TUTUP' }}</p>
     </div>
+    <a href="{{ route('seller.seller-dashboard.cetak-pdf') }}" class="btn btn-danger" style="border-radius: 6px; font-weight: 600; padding: 10px 20px;">
+        <i class="fa-solid fa-file-pdf me-2"></i> Unduh Laporan PDF
+    </a>
 </div>
 
 @if(session('success'))
@@ -22,6 +25,29 @@
     </div>
 @endif
 
+<h4 class="m-b-15" style="font-weight: 600; color: #333; font-size: 16px;">Performa Penjualan Bulan Ini</h4>
+<div class="row row-tight m-b-25">
+    <div class="col-sm-6 col-lg-3">
+        <article class="stat-card" style="border-left: 4px solid #28a745;">
+            <div class="stat-card__head">
+                <p class="stat-card__label">Pendapatan Bulan Ini</p>
+                <span class="stat-card__icon" style="background-color: #d4edda; color: #28a745;"><i class="fa-solid fa-wallet"></i></span>
+            </div>
+            <p class="stat-card__value" style="color: #28a745;">Rp {{ number_format($pendapatanBulanIni, 0, ',', '.') }}</p>
+        </article>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <article class="stat-card" style="border-left: 4px solid #007bff;">
+            <div class="stat-card__head">
+                <p class="stat-card__label">Pesanan Bulan Ini</p>
+                <span class="stat-card__icon" style="background-color: #cce5ff; color: #007bff;"><i class="fa-solid fa-bag-shopping"></i></span>
+            </div>
+            <p class="stat-card__value" style="color: #007bff;">{{ $pesananBulanIni }} Transaksi</p>
+        </article>
+    </div>
+</div>
+
+<h4 class="m-b-15" style="font-weight: 600; color: #333; font-size: 16px;">Total Akumulasi Toko</h4>
 <div class="row row-tight">
     <div class="col-sm-6 col-lg-3">
         <article class="stat-card">
@@ -43,7 +69,7 @@
     </div>
 </div>
 
-<div class="row row-tight" style="margin-top: 16px;">
+<div class="row row-tight" style="margin-top: 25px;">
     <div class="col-md-12">
         <section class="m-card shadow-sm" style="border-radius: 8px;">
             <header class="m-card__header">
@@ -90,7 +116,6 @@
                             
                             <td class="align-middle text-center">
                                 @if($order->status == 'siap_diambil')
-                                    <!-- Tombol trigger Modal Pickup -->
                                     <button type="button" class="btn btn-sm btn-dark" style="border-radius: 6px;" data-bs-toggle="modal" data-bs-target="#modalPickup{{ $order->id }}">
                                         <i class="fa-solid fa-check-double me-1"></i> Selesaikan
                                     </button>
@@ -103,13 +128,11 @@
                                             <button type="submit" class="btn btn-sm btn-success" style="border-radius: 6px;">
                                                 <i class="fa-solid fa-fire-burner me-1"></i> Proses Masak
                                             </button>
-
                                         @elseif($order->status == 'diproses')
                                             <input type="hidden" name="status" value="siap_diambil">
                                             <button type="submit" class="btn btn-sm btn-primary" style="border-radius: 6px;">
                                                 <i class="fa-solid fa-bell me-1"></i> Siap Diambil
                                             </button>
-                                            
                                         @elseif($order->status == 'selesai')
                                             <a href="{{ route('seller.invoice') }}" class="btn btn-sm btn-outline-secondary" style="border-radius: 6px;">
                                                 <i class="fa-solid fa-file-invoice me-1"></i> Invoice
@@ -130,10 +153,10 @@
         </section>
     </div>
 </div>
+
 @push('modals')
 @foreach($riwayatPesanan as $order)
     @if($order->status == 'siap_diambil')
-        <!-- Modal Pickup Auth -->
         <div class="modal fade text-start" id="modalPickup{{ $order->id }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content" style="border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
@@ -171,5 +194,4 @@
     @endif
 @endforeach
 @endpush
-
 @endsection

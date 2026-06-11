@@ -17,11 +17,16 @@ class CheckoutController extends Controller
 {
     public function __construct()
     {
-        // Konfigurasi Midtrans dari .env
-        Config::$serverKey    = config('midtrans.server_key');
-        Config::$isProduction = config('midtrans.is_production');
-        Config::$isSanitized  = true;
-        Config::$is3ds        = true;
+        // Konfigurasi Midtrans dari config/midtrans.php
+        Config::$serverKey = config('midtrans.server_key');
+        Config::$isProduction = config('midtrans.is_production', false);
+        Config::$isSanitized = true;
+        Config::$is3ds = true;
+
+        // PENGAMAN LOKAL: Mencegah cURL error 60/SSL di localhost XAMPP Windows
+        Config::$curlOptions = [
+            \CURLOPT_SSL_VERIFYPEER => false,
+        ];
     }
 
     /**
@@ -29,7 +34,7 @@ class CheckoutController extends Controller
      */
     public function index()
     {
-        $user     = Auth::user();
+        $user = Auth::user();
         $customer = $user->profilCustomer;
 
         if (!$customer) {
@@ -57,7 +62,7 @@ class CheckoutController extends Controller
     public function store(Request $request)
     {
         Log::info('Tombol checkout diklik!');
-        $user     = Auth::user();
+        $user = Auth::user();
         $customer = $user->profilCustomer;
 
         // Validasi profil customer
@@ -83,56 +88,68 @@ class CheckoutController extends Controller
         }
 
         // Ambil ID seller dari item pertama
-        $idSeller  = $keranjang->first()->id_seller;
-        $subtotal  = $keranjang->sum(fn($item) => $item->produk->harga * $item->jumlah);
+        $idSeller = $keranjang->first()->id_seller;
+        $subtotal = $keranjang->sum(fn($item) => $item->produk->harga * $item->jumlah);
         $kodeOrder = 'KQ-' . strtoupper(uniqid());
 
         // ── 1. Simpan ke tabel Order ──────────────────────────────
         $pesanan = Order::create([
-            'kode_pesanan'       => $kodeOrder,
+            'kode_pesanan' => $kodeOrder,
             'id_profil_customer' => $customer->id,
-            'id_seller'          => $idSeller,
-            'total_amount'       => $subtotal,
-            'catatan'            => $request->catatan,
-            'status'             => 'baru',
-            'status_midtrans'    => 'pending',
+            'id_seller' => $idSeller,
+            'total_amount' => $subtotal,
+            'catatan' => $request->catatan,
+            'status' => 'baru',
+            'status_midtrans' => 'pending',
         ]);
 
-        // ── 2. Simpan item Order ──────────────────────────────────
+        // ── 2. Simpan item Order (SUDAH DIPERBAIKI SESUAI DATABASE KAMU) ──────────────────
         foreach ($keranjang as $item) {
             OrderItem::create([
-                'order_id'           => $pesanan->id,
-                'id_produk'          => $item->id_produk,
-                'id_seller'          => $item->id_seller,
+                'order_id' => $pesanan->id,
+                'id_produk' => $item->id_produk,
+                'id_seller' => $item->id_seller,
                 'id_profil_customer' => $customer->id,
-                'quantity'           => $item->jumlah,
-                'price'              => $item->produk->harga,
-                'subtotal'           => $item->produk->harga * $item->jumlah,
+                'quantity' => $item->jumlah,
+                'price' => $item->produk->harga,
+                'subtotal' => $item->produk->harga * $item->jumlah,
             ]);
         }
 
         // ── 3. Siapkan parameter Midtrans ─────────────────────────
         $params = [
             'transaction_details' => [
-                'order_id'     => $kodeOrder,
+                'order_id' => $kodeOrder,
                 'gross_amount' => (int) $subtotal,
             ],
             'customer_details' => [
-                'first_name' => $customer->nama ?? $user->name,
-                'email'      => $user->email,
-                'phone'      => $customer->no_hp ?? '',
+                'first_name' => $customer->name ?? $customer->nama ?? $user->name,
+                'email' => $user->email,
+                'phone' => $customer->phone ?? $customer->no_hp ?? '081234567890',
             ],
             'item_details' => $keranjang->map(fn($item) => [
-                'id'       => (string) $item->id_produk,
-                'price'    => (int) $item->produk->harga,
+                'id' => (string) $item->id_produk,
+                'price' => (int) $item->produk->harga,
                 'quantity' => $item->jumlah,
-                'name'     => substr($item->produk->nama_produk, 0, 50),
+                'name' => substr($item->produk->nama_produk, 0, 50),
             ])->values()->toArray(),
             'enabled_payments' => [
-                'credit_card', 'mandiri_clickpay', 'cimb_clicks',
-                'bca_klikbca', 'bca_klikpay', 'bri_epay', 'echannel',
-                'bni_va', 'bri_va', 'bca_va', 'other_va',
-                'gopay', 'shopeepay', 'indomaret', 'alfamart', 'qris',
+                'credit_card',
+                'mandiri_clickpay',
+                'cimb_clicks',
+                'bca_klikbca',
+                'bca_klikpay',
+                'bri_epay',
+                'echannel',
+                'bni_va',
+                'bri_va',
+                'bca_va',
+                'other_va',
+                'gopay',
+                'shopeepay',
+                'indomaret',
+                'alfamart',
+                'qris',
             ],
             'callbacks' => [
                 'finish' => route('checkout.sukses', ['order_id' => $kodeOrder]),
@@ -150,7 +167,7 @@ class CheckoutController extends Controller
 
             keranjang::where('id_profil_customer', $customer->id)->delete();
 
-        return redirect()->route('checkout.menunggu', ['order_id' => $pesanan->kode_pesanan]);
+            return redirect()->route('checkout.menunggu', ['order_id' => $pesanan->kode_pesanan]);
 
         } catch (\Exception $e) {
             // Rollback: hapus order & item jika Midtrans gagal
@@ -161,7 +178,7 @@ class CheckoutController extends Controller
 
             // Log error untuk debugging
             Log::error('Midtrans Snap Error: ' . $e->getMessage(), [
-                'user_id'    => $user->id,
+                'user_id' => $user->id,
                 'kode_order' => $kodeOrder,
             ]);
 
@@ -172,40 +189,34 @@ class CheckoutController extends Controller
 
     /**
      * Callback / Webhook dari Midtrans (POST)
-     * URL ini didaftarkan di dashboard Midtrans
      */
     public function callback(Request $request)
     {
-        // 1. Ambil Server Key dari konfigurasi
         $serverKey = config('midtrans.server_key');
 
-        // 2. Buat Hash untuk verifikasi keamanan (Signature Key)
-        // Rumus: sha512(order_id + status_code + gross_amount + server_key)
-        $hashedKey = hash('sha512',
+        $hashedKey = hash(
+            'sha512',
             $request->order_id .
             $request->status_code .
             $request->gross_amount .
             $serverKey
         );
 
-        // 3. Validasi: Jika signature tidak cocok, abaikan request (mencegah fraud)
         if ($hashedKey !== $request->signature_key) {
             return response()->json(['message' => 'Invalid signature'], 403);
         }
 
-        // 4. Cari pesanan berdasarkan kode_pesanan
         $pesanan = Order::with(['orderItems.produk', 'profilCustomer.user'])
-                    ->where('kode_pesanan', $request->order_id)
-                    ->first();
+            ->where('kode_pesanan', $request->order_id)
+            ->first();
 
         if (!$pesanan) {
             return response()->json(['message' => 'Order not found'], 404);
         }
 
-        // 5. Tentukan status berdasarkan respon Midtrans
         $transactionStatus = $request->transaction_status;
-        $fraudStatus       = $request->fraud_status;
-        $status            = $pesanan->status; // default: pertahankan status lama
+        $fraudStatus = $request->fraud_status;
+        $status = $pesanan->status;
 
         if ($transactionStatus === 'capture') {
             if ($fraudStatus === 'challenge') {
@@ -221,13 +232,11 @@ class CheckoutController extends Controller
             $status = 'menunggu_pembayaran';
         }
 
-        // 6. Update data pesanan di database
         $pesanan->update([
-            'status'          => $status,
+            'status' => $status,
             'status_midtrans' => $transactionStatus,
         ]);
 
-        // 7. Kirim email otomatis jika status berubah menjadi 'lunas'
         if ($status === 'lunas') {
             try {
                 $emailTujuan = $pesanan->profilCustomer->user->email;
@@ -240,54 +249,48 @@ class CheckoutController extends Controller
         return response()->json(['message' => 'Callback processed successfully']);
     }
 
-/**
+    /**
      * Halaman sukses setelah pembayaran
      */
     public function sukses(Request $request)
     {
         $pesanan = Order::with(['orderItems.produk', 'profilCustomer.user'])
-                    ->where('kode_pesanan', $request->order_id)
-                    ->first();
+            ->where('kode_pesanan', $request->order_id)
+            ->first();
 
         if (!$pesanan) {
             return redirect()->route('keranjang')->with('error', 'Pesanan tidak ditemukan.');
         }
 
-        // IZINKAN jika status di database SUDAH 'lunas' ATAU 
-        // status di URL dari Midtrans adalah 'settlement' / 'capture'
         $statusMidtrans = $request->transaction_status;
 
         if ($pesanan->status === 'lunas' || in_array($statusMidtrans, ['settlement', 'capture'])) {
             return view('customer.customer-checkout.checkout-sukses', compact('pesanan'));
         }
 
-        // Jika belum lunas, tapi sudah sampai di sini, 
-        // berikan pesan bahwa sedang dalam proses verifikasi
         return redirect()->route('checkout.menunggu', ['order_id' => $pesanan->kode_pesanan])
             ->with('info', 'Pembayaran sedang diproses, silakan tunggu sebentar.');
     }
+
     /**
      * Halaman gagal / expired
      */
     public function gagal(Request $request)
     {
         $pesanan = Order::where('kode_pesanan', $request->order_id)->first();
-
         return view('customer.customer-checkout.checkout-gagal', compact('pesanan'));
     }
 
     public function menunggu(Request $request)
     {
         $pesanan = Order::with(['orderItems.produk', 'profilCustomer.user'])
-                    ->where('kode_pesanan', $request->order_id)
-                    ->first();
+            ->where('kode_pesanan', $request->order_id)
+            ->first();
 
-        // Kalau status sudah lunas, langsung arahkan ke sukses
         if ($pesanan && $pesanan->status === 'lunas') {
             return view('customer.customer-checkout.checkout-sukses', compact('pesanan'));
         }
 
-      return view('customer.customer-checkout.checkout-menunggu', compact('pesanan'));
+        return view('customer.customer-checkout.checkout-menunggu', compact('pesanan'));
     }
-    
 }

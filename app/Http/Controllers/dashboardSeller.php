@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\produk;
+use Barryvdh\DomPDF\Facade\Pdf; // Import library PDF
 
 class dashboardSeller extends Controller
 {
@@ -18,7 +19,7 @@ class dashboardSeller extends Controller
         $today = Carbon::today();
         $sellerId = Auth::guard('seller')->id();
         
-        // Ambil data seller terbaru langsung dari DB agar is_open 
+        // Ambil data seller terbaru langsung dari DB
         $seller = AkunSellerModel::findOrFail($sellerId);
         $isTokoBuka = $seller->is_open; 
 
@@ -27,20 +28,33 @@ class dashboardSeller extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        $isTokoBuka = $seller->is_open; // Ambil status dari tabel seller
-
-
-        // Hitung Pendapatan hanya dari yang statusnya 'selesai'
+        // Hitung Pendapatan Keseluruhan (All-Time Selesai)
         $totalPendapatan = Order::where('id_seller', $sellerId)
             ->where('status', 'selesai')
             ->sum('total_amount');
 
-        // Hitung Pesanan yang sudah Selesai
+        // Hitung Pesanan Keseluruhan (All-Time Selesai)
         $pesananSelesai = Order::where('id_seller', $sellerId)
             ->where('status', 'selesai')
             ->count();
 
-        // Ambil Top 3 Menu (Hitung dari order_items)
+        // =====================================================================
+        // TAMBAHAN: HITUNG REKAPAN BULANAN (KHUSUS BULAN BERJALAN)
+        // =====================================================================
+        $pendapatanBulanIni = Order::where('id_seller', $sellerId)
+            ->where('status', 'selesai')
+            ->whereMonth('created_at', date('m'))
+            ->whereYear('created_at', date('Y'))
+            ->sum('total_amount');
+
+        $pesananBulanIni = Order::where('id_seller', $sellerId)
+            ->where('status', 'selesai')
+            ->whereMonth('created_at', date('m'))
+            ->whereYear('created_at', date('Y'))
+            ->count();
+        // =====================================================================
+
+        // Ambal Top 3 Menu (Hitung dari order_items)
         $topMenus = DB::table('order_items')
             ->join('produks', 'order_items.id_produk', '=', 'produks.id')
             ->select('produks.nama_produk as name', DB::raw('SUM(order_items.quantity) as total_sold'))
@@ -49,23 +63,23 @@ class dashboardSeller extends Controller
             ->orderBy('total_sold', 'desc')
             ->limit(3)
             ->get();
+
         // Hitung pesanan berdasarkan status statis
         $pesananBaru = Order::where('id_seller', $sellerId)->where('status', 'baru')->count();
         $pesananDiproses = Order::where('id_seller', $sellerId)->where('status', 'diproses')->count();
         $pesananSiap = Order::where('id_seller', $sellerId)->where('status', 'siap_diambil')->count();
 
         return view('seller.seller-dashboard.dashboard', compact(
-            'totalPendapatan', 'pesananSelesai', 'pesananBaru',
-            'pesananDiproses', 'pesananSiap', 'isTokoBuka',
+            'totalPendapatan', 'pesananSelesai', 'pendapatanBulanIni', 'pesananBulanIni', 
+            'pesananBaru', 'pesananDiproses', 'pesananSiap', 'isTokoBuka',
             'topMenus', 'seller', 'riwayatPesanan'
         ));
     }
 
     // Fungsi Switch Buka/Tutup Toko
-   public function toggleStatus(Request $request)
+    public function toggleStatus(Request $request)
     {
         $sellerId = Auth::guard('seller')->id();
-        // Gunakan update langsung ke DB agar lebih pasti
         $seller = AkunSellerModel::findOrFail($sellerId);
         $statusBaru = ($seller->is_open == 1) ? 0 : 1;
         
@@ -88,10 +102,8 @@ class dashboardSeller extends Controller
             $query->where('status', $statusFilter);
         }
 
-        // Urutkan terlama ke terbaru (Ascending)
         $orders = $query->orderBy('created_at', 'asc')->get();
 
-        // Kalkulasi Estimasi Waktu (Asumsi 1 antrean = 5 menit)
         $queueCount = 0;
         $orders->transform(function ($order) use (&$queueCount) {
             if (in_array($order->status, ['baru', 'diproses'])) {
@@ -103,7 +115,6 @@ class dashboardSeller extends Controller
             $order->time_formatted = $order->created_at->format('H:i');
             return $order;
         });
-
 
         return response()->json([
             'orders' => $orders,
@@ -160,21 +171,16 @@ class dashboardSeller extends Controller
     {
         $order = Order::where('id_seller', Auth::guard('seller')->id())->findOrFail($id);
         
-        // --- PICKUP AUTHENTICATION LOGIC ---
         if ($request->status == 'siap_diambil' && $order->status != 'siap_diambil') {
-            // Hasilkan 6-digit PIN secara acak
             $order->kode_unik = str_pad(mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
         }
 
         if ($request->status == 'selesai') {
-            // Verifikasi PIN jika diberikan
             if ($request->has('pin') && $request->pin !== $order->kode_unik) {
                 return response()->json(['success' => false, 'message' => 'Kode Autentikasi (PIN) salah!']);
             }
-            // Catat waktu pengambilan sebagai bukti serah terima
             $order->waktu_pengambilan = now();
         }
-        // -----------------------------------
 
         $order->status = $request->status;
         $order->save();
@@ -187,7 +193,7 @@ class dashboardSeller extends Controller
         $sellerId = auth('seller')->id();
         
         $orders = Order::where('id_seller', $sellerId)
-                    ->whereIn('status', ['baru', 'lunas']) // Termasuk lunas dari Midtrans
+                    ->whereIn('status', ['baru', 'lunas'])
                     ->with('profilCustomer')
                     ->latest()
                     ->get();
@@ -197,5 +203,23 @@ class dashboardSeller extends Controller
             'orders' => $orders
         ]);
     }
+
+    // =====================================================================
+    // TAMBAHAN: FUNGSI UNTUK UNDUH REKAPAN PDF LANGSUNG DARI DASHBOARD
+    // =====================================================================
+    public function unduhLaporanPDF()
+    {
+        $sellerId = Auth::guard('seller')->id();
+        $seller = AkunSellerModel::findOrFail($sellerId);
         
+        // Ambil semua riwayat transaksi lunas/selesai toko ini
+        $transaksi = Order::with('profilCustomer')
+            ->where('id_seller', $sellerId)
+            ->where('status', 'selesai')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $pdf = Pdf::loadView('seller.seller-dashboard.cetak-pdf', compact('transaksi', 'seller'));
+        return $pdf->download('Laporan-Penjualan-' . str_replace(' ', '-', $seller->nama_toko) . '.pdf');
+    }
 }
