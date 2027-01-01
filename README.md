@@ -1,66 +1,63 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KantinQ
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Prototipe pemesanan kantin digital untuk Universitas Pendidikan Indonesia Kampus Purwakarta. Pembeli memesan makanan dan minuman secara online lalu mengambilnya di kantin, tanpa antre.
 
-## About Laravel
+[Prototipe Figma](https://www.figma.com/proto/7Z3UJT9w8nUHJwkzh5s4z3/KantinQ?node-id=952-6567&starting-point-node-id=952%3A6567)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+![Halaman utama KantinQ](docs/landing.jpg)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Login pembeli dan penjual | Dashboard penjual |
+|---|---|
+| ![Halaman login](docs/login.jpg) | ![Dashboard penjual](docs/seller.jpg) |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur
 
-## Learning Laravel
+**Pembeli**
+- Daftar dan masuk, kelola profil
+- Cari menu dan saring per kategori
+- Keranjang, checkout, dan pembayaran lewat Midtrans (sandbox)
+- Favorit, riwayat pesanan, pesan lagi, unduh invoice, beri rating
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Penjual**
+- Dashboard penjualan dan laporan PDF
+- Kelola produk dan profil toko
+- Buka/tutup toko, ubah status pesanan, kirim invoice
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Teknologi
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Laravel 12, Blade, MySQL, Midtrans, DomPDF
 
-## Laravel Sponsors
+## Peran saya
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Proyek tim 5 orang (April – Juni 2026). Bagian saya (Dava Algafiri Sidiq):
+- Login dan registrasi
+- Landing page
+- Alur pickup dan pembayaran
 
-### Premium Partners
+Anggota tim lain: Nandini Ananda Syifa, Siti Shofa, Zaskia Alya Fadilah, dan Octavian.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Menjalankan di lokal
 
-## Contributing
+Butuh PHP 8.2+, Composer, dan MySQL/MariaDB.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+git clone https://github.com/BakwanJagungg/KantinQ.git
+cd KantinQ
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-## Code of Conduct
+Buat database bernama `kantinq`, sesuaikan `DB_*` di `.env`, lalu:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
 
-## Security Vulnerabilities
+Buka http://127.0.0.1:8000.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Akun penjual contoh: `seller1@email.com` / `seller123`. Akun pembeli dibuat lewat halaman registrasi.
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Untuk mencoba pembayaran, isi `MIDTRANS_SERVER_KEY` dan `MIDTRANS_CLIENT_KEY` di `.env` dengan key sandbox Anda.
