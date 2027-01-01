@@ -27,14 +27,9 @@ Prototipe pemesanan kantin digital untuk Universitas Pendidikan Indonesia Kampus
 
 Laravel 12, Blade, MySQL, Midtrans, DomPDF
 
-## Peran saya
+## Tim
 
-Proyek tim 5 orang (April – Juni 2026). Bagian saya (Dava Algafiri Sidiq):
-- Login dan registrasi
-- Landing page
-- Alur pickup dan pembayaran
-
-Anggota tim lain: Nandini Ananda Syifa, Siti Shofa, Zaskia Alya Fadilah, dan Octavian.
+KantinQ dikerjakan sebagai proyek tim beranggotakan 5 orang (April – Juni 2026).
 
 ## Menjalankan di lokal
 
